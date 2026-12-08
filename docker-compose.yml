@@ -1,0 +1,20 @@
+# HelixReview — Daniel Valdez <hello@daniel-valdez.com>
+#   docker compose run --rm review /papers        -> dossiers in ./output
+#   docker compose up api                         -> API (+UI) on :8787
+services:
+  review:
+    build: .
+    env_file: .env
+    volumes:
+      - ${PAPERS:-./papers}:/papers:ro
+      - ./output:/data/output
+      - ./workspace:/data/workspace
+  api:
+    build: .
+    env_file: .env
+    entrypoint: ["/app/core/target/release/helix", "serve"]
+    environment:
+      HELIX_AGENTS_DIR: /app/agents
+    ports: ["8787:8787"]
+    volumes:
+      - ./workspace:/data/workspace
