@@ -72,7 +72,7 @@ class Toolbox:
         "search_paper": "search_paper(query, k=6, file=None) — hybrid search over every chunk of this paper (pdfs, tables, code). Returns text + exact locators.",
         "read_page": "read_page(file, page) — full text of one pdf page.",
         "read_table": "read_table(csv, max_rows=60) — a normalized table from tables/ (see the inventory). Rows are numbered like the source file.",
-        "run_python": "run_python(code, purpose) — run a python script in a sandbox. Input tables are in ./inputs/ (normalized csv) plus the raw data files. Print your results. pandas/numpy/scipy may be present; fall back to the stdlib if import fails.",
+        "run_python": "run_python(code, purpose) — run a python script in a sandbox. Input tables are in ./inputs/ (normalized csv) plus the raw data files. Print your results. `from veristats import *` is always available (p_from_z/t/chi2/f/r, two_prop_test, allele_freq_test, chi2_contingency, fisher_exact, odds_ratio, relative_risk, wilson_ci, diff_z, p_from_ci, se_from_ci, ci_symmetry_log, auc_se_hanley, grim, rounds_to). pandas/numpy/scipy may be present; fall back to veristats + stdlib if import fails.",
         "look_at_image": "look_at_image(name, question) — ask the vision model about an extracted figure (names from the inventory images list).",
         "pubmed_search": "pubmed_search(query, n=8) — PubMed search, returns pmid/title/year/doi.",
         "pubmed_abstract": "pubmed_abstract(pmid) — abstract + errata/retraction notices.",
@@ -127,6 +127,8 @@ class Toolbox:
             inputs += [str(p) for p in data.rglob("*") if p.is_file()]
         n = len(self.workers) + 1
         wid = f"{re.sub(r'[^a-z0-9]+', '_', self.agent.lower())}_{n:02d}"
+        stats_dir = Path(__file__).resolve().parent / "stats"
+        code = f"import sys; sys.path.insert(0, {str(stats_dir)!r})\n" + code
         res = core.worker(self.worker_root, "python", code, inputs=inputs, purpose=purpose, wid=wid)
         self.workers.append(res)
         self.ctx.log.emit(self.agent, "worker", msg=purpose[:100], id=res["id"], exit=res["exit_code"], ms=res["ms"])

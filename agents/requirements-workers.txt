@@ -1,0 +1,10 @@
+# Optional: richer stack for worker sandboxes (the core pipeline needs none of this).
+# VeriPaper — Daniel Valdez <hello@daniel-valdez.com>
+numpy
+pandas
+scipy
+statsmodels
+scikit-learn
+lifelines
+matplotlib
+openpyxl

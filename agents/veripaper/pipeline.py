@@ -16,6 +16,7 @@ from .agents.orchestrator import extract_claims, plan_agents
 from .config import env, env_num
 from .context import PaperContext
 from .events import EventLog
+from .stats import crosscheck, statcheck
 
 LOADER = r'''
 # auto data check: can every supplied table be read, and what's in it
@@ -54,6 +55,10 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
     log.emit("orchestrator", "start", msg=pid, model=ctx.llm.name)
 
     maybe_embed(ctx)
+    # deterministic checks first: free, instant, and the agents get them as hints
+    auto = statcheck.run(ctx) + crosscheck.run(ctx)
+    ctx.auto_checks = auto
+    log.emit("statcheck", "done", msg=f"{len(auto)} checks, {sum(a['status'] == 'failed' for a in auto)} failed")
     meta = extract_claims(ctx)
     claims = meta.get("claims", [])
     log.emit("orchestrator", "claims", msg=f"{len(claims)} claims", claims=[c["text"][:120] for c in claims])
@@ -77,8 +82,12 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
 
     # deterministic checks that run regardless of the LLM
     checks = [x for r in reports for x in (r.get("data_code_checks") or [])]
-    checks += auto_data_checks(ctx)
+    checks += auto + auto_data_checks(ctx)
     problems = [x for r in reports for x in (r.get("problems") or [])] + dossier.readme_gaps(ctx)
+    for a in auto:
+        if a["status"] == "failed" and a["agent"] == "statcheck":
+            problems.append({"type": "documented_problem", "agent": "statcheck", "description": a["detail"],
+                             "evidence": [dict(e) for e in a["evidence"]]})
     questions = list(dict.fromkeys(q for r in reports for q in (r.get("questions") or [])))
 
     # citation verification over everything that carries evidence
@@ -96,6 +105,7 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
     log.emit("verifier", "citations", **stats)
 
     merged = dossier.merge_claims(claims, reports)
+    dossier.attach_related_checks(merged, auto)
     syn = dossier.synthesize(ctx, meta, merged, checks, problems, questions)
     d = {
         "paper_id": pid, "title": meta.get("title") or pid, "doi": meta.get("doi"), "field": meta.get("field"),

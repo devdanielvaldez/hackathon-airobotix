@@ -53,7 +53,13 @@ class Agent:
         claims = "\n".join(f"[{c['id']}] {c['text']}  (stated at {c.get('cite', '?')})" for c in self.claims)
         return (f"Paper: {self.ctx.paper_id}\n\nFolder README:\n{self.ctx.readme()[:2500]}\n\n"
                 f"Files:\n{self.ctx.files_brief()}\n\nTables/figures found:\n{self.ctx.captions_brief()[:3000]}\n\n"
+                f"Automatic checks already run (deterministic, trust but re-check if relevant):\n{self.auto_brief()}\n\n"
                 f"Claims assigned to you:\n{claims}\n\nYour focus: {self.focus}")
+
+    def auto_brief(self):
+        items = getattr(self.ctx, "auto_checks", [])
+        rows = [f"- [{a['status']}] {a['item']}: {a['detail'][:220]}" for a in items if a["status"] != "not_run"]
+        return "\n".join(rows[:25]) or "none"
 
     def _save(self, entry):
         self.transcript.append(entry)

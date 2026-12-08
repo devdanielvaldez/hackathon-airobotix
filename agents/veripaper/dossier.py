@@ -107,6 +107,23 @@ def merge_claims(claims, reports):
     return merged
 
 
+def _nums(t):
+    return set(re.findall(r"\d*\.\d+|\d{2,}", t or ""))
+
+
+def attach_related_checks(merged, auto):
+    """Link automatic stat checks to claims that quote the same numbers.
+    They are shown as context; they don't change the verdict on their own
+    (an inconsistent test statistic is a reporting problem, not proof that
+    the claim is false)."""
+    for c in merged:
+        cn = _nums(c.get("text")) | _nums(c.get("quote"))
+        c["related_checks"] = [
+            {"status": a["status"], "detail": a["detail"], "evidence": a["evidence"]}
+            for a in auto if a["agent"] == "statcheck" and len(cn & _nums(a["evidence"][0]["quote"] if a["evidence"] else "")) >= 2
+        ]
+
+
 SYNTH_PROMPT = """Write the final part of a peer-review dossier for paper {paper_id} ("{title}").
 Claims with verified verdicts:
 {claims}
@@ -176,6 +193,9 @@ def render_md(d):
                 L.append(f"  - {cite(pid, e)} “{e['quote']}”")
         if not c["assessments"]:
             L.append("- No agent produced an assessment for this claim.")
+        for rc in c.get("related_checks", []):
+            mark = "✔" if rc["status"] == "verified" else "✘"
+            L.append(f"- {mark} automatic statistic check: {rc['detail']}" + "".join(f" {cite(pid, e)}" for e in rc["evidence"]))
         L.append("")
     L += ["## 4. Data and code check", ""]
     for k, title in (("verified", "Verified"), ("failed", "Failed"), ("not_run", "Could not be run / not assessed")):

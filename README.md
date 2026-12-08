@@ -77,6 +77,16 @@ Sin `GEMINI_API_KEY` el sistema funciona en **modo offline**: ingesta, segmentac
 3. Los agentes trabajan en paralelo con herramientas: `search_paper`, `read_page`, `read_table`, **`run_python`** (worker en sandbox con los datos montados en `./inputs`), `look_at_image` (visión), PubMed, OpenAlex, NCBI Gene, búsqueda web y `fetch_url`.
 4. Cada veredicto (Verified / Contradicted / Cannot be assessed) lleva evidencia con una **cita textual**.
 
+### 2b. Verificación determinista (Python, sin LLM, siempre activa)
+- **`veristats`** (`agents/veripaper/stats/veristats.py`) es una librería estadística en Python puro, con exactitud de ~1e-10 en las distribuciones. Incluye: distribuciones normal, t, χ² y F; p-values desde z, t, χ², F y r; test de dos proporciones; χ² de contingencia; Fisher exacto; OR y RR con IC; IC de Wilson; Z de una diferencia; p desde un IC; simetría de IC en escala log; SE de AUC (Hanley-McNeil); test GRIM; e intervalos de redondeo. Está **importada automáticamente en cada worker**, así que los agentes la usan sin depender de scipy.
+- **Statcheck** (`stats/statcheck.py`) extrae del texto los estadísticos reportados (t, F, χ², Z, r, OR/HR/RR con IC, y "a ± se frente a b ± se (Z = …)"). Los recalcula teniendo en cuenta el redondeo y marca las inconsistencias y los **errores de decisión** (cuando el error cambia la significancia a 0.05). Cada resultado queda citado con página y texto literal.
+- **Cruce datos ↔ paper** (`stats/crosscheck.py`) busca los valores distintivos de cada tabla suministrada en el texto del paper y dice en qué página aparecen y cuáles no. Las hojas con datos crudos se marcan como "requiere re-análisis" en lugar de darse como fallidas.
+- Los resultados entran en el dossier (secciones 3, 4 y 5) y se pasan a los agentes como pistas.
+
+Ejemplo real (Strittmatter 1993, p.1): el paper reporta 0.50 ± 0.06 frente a 0.16 ± 0.03 con **Z = 2.44**. Con esos números, (m1 − m2)/√(se1² + se2²) = **5.07**. Statcheck lo marca como problema documentado: los ± podrían ser desviaciones estándar en vez de errores estándar, o se usó otro test. El p = 0.014 sí es coherente con Z = 2.44.
+
+Tests: `cd agents && python3 -m unittest discover tests` (valores de referencia de scipy).
+
 ### 3. Cómo escribe el dossier
 - **Verificador de citas (Rust):** cada cita textual se busca en la ubicación indicada. El resultado es `exact` o `fuzzy` (se acepta), `moved` (se corrige la ubicación) o `not_found` (**se descarta**). Un veredicto fuerte que se queda sin evidencia se rebaja a *Cannot be assessed*.
 - Fusión por claim: gana la mayor confianza; en caso de empate se elige *Contradicted* (criterio conservador). Los desacuerdos se marcan.
@@ -97,7 +107,7 @@ Un proyecto agrupa la descripción, el tema, las preguntas, las instrucciones y 
 | Embeddings | Locales (hash n-gram, sin costo). Opcional: `text-embedding-004` con `VERIPAPER_USE_GEMINI_EMBED=1` |
 | APIs externas | Google Gemini API · NCBI E-utilities (PubMed, Gene) · OpenAlex · DuckDuckGo HTML (búsqueda web de respaldo) |
 | Presupuesto por paper | `VERIPAPER_MAX_TOKENS_PER_PAPER`, `VERIPAPER_MAX_USD_PER_PAPER` (0.60 por defecto), `VERIPAPER_MAX_MINUTES_PER_PAPER` (8) |
-| Tiempo y costo | Se mide en cada ejecución y queda en `dossier.json → run` y en `collection_summary.md`. Offline: unos 2 s para los 5 papers. *Con Gemini: pendiente de medir cuando haya key.* |
+| Tiempo y costo | Se mide en cada ejecución y queda en `dossier.json → run` y en `collection_summary.md`. Offline (ingesta + statcheck + cruce de datos + dossiers): ~1.7 s para los 5 papers. *Con Gemini: pendiente de medir cuando haya key.* |
 | Caché | Las respuestas del LLM, de la literatura y de la web se guardan en disco, así que una segunda ejecución es casi gratis |
 
 ## Fallo documentado
