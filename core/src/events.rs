@@ -1,4 +1,4 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
 // Append-only activity log (JSONL). Rust and Python both write here and the

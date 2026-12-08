@@ -1,4 +1,4 @@
-# HelixReview — agents layer
+# VeriPaper — agents layer
 # Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 #
 # The orchestrator reads the inventory, pulls out the main claims, decides
@@ -114,7 +114,7 @@ def offline_claims(ctx: PaperContext, main):
 
 
 def plan_agents(ctx: PaperContext, meta):
-    max_agents = env_num("HELIX_MAX_AGENTS", 6)
+    max_agents = env_num("VERIPAPER_MAX_AGENTS", 6)
     claims = meta["claims"]
     has_data = any(f["kind"] == "table" for f in ctx.inventory["files"])
     has_code = any(f["kind"] == "code" for f in ctx.inventory["files"])

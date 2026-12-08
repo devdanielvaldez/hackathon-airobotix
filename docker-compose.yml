@@ -1,4 +1,4 @@
-# HelixReview — Daniel Valdez <hello@daniel-valdez.com>
+# VeriPaper — Daniel Valdez <hello@daniel-valdez.com>
 #   docker compose run --rm review /papers        -> dossiers in ./output
 #   docker compose up api                         -> API (+UI) on :8787
 services:
@@ -12,9 +12,9 @@ services:
   api:
     build: .
     env_file: .env
-    entrypoint: ["/app/core/target/release/helix", "serve"]
+    entrypoint: ["/app/core/target/release/veripaper", "serve"]
     environment:
-      HELIX_AGENTS_DIR: /app/agents
+      VERIPAPER_AGENTS_DIR: /app/agents
     ports: ["8787:8787"]
     volumes:
       - ./workspace:/data/workspace

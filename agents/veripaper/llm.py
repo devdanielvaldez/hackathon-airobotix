@@ -1,4 +1,4 @@
-# HelixReview — agents layer
+# VeriPaper — agents layer
 # Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 #
 # LLM access. Gemini over plain REST (urllib) so there is no SDK dependency.
@@ -25,8 +25,8 @@ API = "https://generativelanguage.googleapis.com/v1beta/models"
 
 # USD per 1M tokens (input, output). Override via env if prices move.
 PRICES = {
-    "pro": (env_num("HELIX_PRICE_PRO_IN", 1.25), env_num("HELIX_PRICE_PRO_OUT", 10.0)),
-    "flash": (env_num("HELIX_PRICE_FLASH_IN", 0.30), env_num("HELIX_PRICE_FLASH_OUT", 2.50)),
+    "pro": (env_num("VERIPAPER_PRICE_PRO_IN", 1.25), env_num("VERIPAPER_PRICE_PRO_OUT", 10.0)),
+    "flash": (env_num("VERIPAPER_PRICE_FLASH_IN", 0.30), env_num("VERIPAPER_PRICE_FLASH_OUT", 2.50)),
 }
 
 
@@ -38,9 +38,9 @@ class Budget:
     """Tokens / dollars / wall time for one paper. Shared by all its agents."""
 
     def __init__(self):
-        self.max_tokens = env_num("HELIX_MAX_TOKENS_PER_PAPER", 400000)
-        self.max_usd = env_num("HELIX_MAX_USD_PER_PAPER", 0.60)
-        self.max_secs = env_num("HELIX_MAX_MINUTES_PER_PAPER", 8) * 60
+        self.max_tokens = env_num("VERIPAPER_MAX_TOKENS_PER_PAPER", 400000)
+        self.max_usd = env_num("VERIPAPER_MAX_USD_PER_PAPER", 0.60)
+        self.max_secs = env_num("VERIPAPER_MAX_MINUTES_PER_PAPER", 8) * 60
         self.t0 = time.time()
         self.tokens_in = self.tokens_out = 0
         self.usd = 0.0
@@ -81,8 +81,8 @@ class LLM:
         self.cache.mkdir(parents=True, exist_ok=True)
         self.enabled = llm_enabled()
         self.key = env("GEMINI_API_KEY")
-        self.models = {"fast": env("HELIX_MODEL_FAST", "gemini-2.5-flash"), "reasoning": env("HELIX_MODEL_REASONING", "gemini-2.5-pro")}
-        self.temperature = env_num("HELIX_LLM_TEMPERATURE", 0.1)
+        self.models = {"fast": env("VERIPAPER_MODEL_FAST", "gemini-2.5-flash"), "reasoning": env("VERIPAPER_MODEL_REASONING", "gemini-2.5-pro")}
+        self.temperature = env_num("VERIPAPER_LLM_TEMPERATURE", 0.1)
 
     @property
     def name(self):
@@ -147,7 +147,7 @@ class LLM:
         """Batch embeddings, or None offline (the core keeps its hash vectors)."""
         if not self.enabled or not texts:
             return None
-        model = env("HELIX_MODEL_EMBED", "text-embedding-004")
+        model = env("VERIPAPER_MODEL_EMBED", "text-embedding-004")
         out = []
         for i in range(0, len(texts), 100):
             batch = texts[i : i + 100]

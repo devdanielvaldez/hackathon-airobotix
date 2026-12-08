@@ -1,4 +1,4 @@
-# HelixReview — agents layer
+# VeriPaper — agents layer
 # Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 #
 # PubMed / NCBI E-utilities and OpenAlex. Used to find replications, errata,
@@ -17,7 +17,7 @@ from ..config import env
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 OPENALEX = "https://api.openalex.org"
-UA = env("HELIX_WEB_USER_AGENT", "HelixReview/0.1 (+mailto:hello@daniel-valdez.com)")
+UA = env("VERIPAPER_WEB_USER_AGENT", "VeriPaper/0.1 (+mailto:hello@daniel-valdez.com)")
 
 
 class Literature:
@@ -48,7 +48,7 @@ class Literature:
 
     # ---- NCBI ----
     def _ncbi(self, extra):
-        return {"api_key": env("NCBI_API_KEY"), "email": env("NCBI_EMAIL"), "tool": "helixreview", **extra}
+        return {"api_key": env("NCBI_API_KEY"), "email": env("NCBI_EMAIL"), "tool": "veripaper", **extra}
 
     def pubmed_search(self, query, n=10):
         r = self._get(f"{EUTILS}/esearch.fcgi", self._ncbi({"db": "pubmed", "term": query, "retmax": n, "retmode": "json"}))

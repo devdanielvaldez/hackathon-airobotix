@@ -1,4 +1,4 @@
-# HelixReview — agents layer
+# VeriPaper — agents layer
 # Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 #
 # End to end: ingest → claims → plan → agents (parallel) → verify citations →
@@ -65,7 +65,7 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
         (ctx.run_dir / "plan.json").write_text(json.dumps(plan, indent=2))
         by_id = {c["id"]: c for c in claims}
         agents = [Agent(ctx, a["name"], a["role"], [by_id[i] for i in a.get("claims", []) if i in by_id] or claims, a.get("focus", ""),
-                        max_steps=env_num("HELIX_AGENT_MAX_STEPS", 10)) for a in plan]
+                        max_steps=env_num("VERIPAPER_AGENT_MAX_STEPS", 10)) for a in plan]
         with ThreadPoolExecutor(max_workers=len(agents)) as pool:
             for fut in [pool.submit(a.run) for a in agents]:
                 try:
@@ -113,14 +113,14 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
 
 def maybe_embed(ctx):
     # gemini embeddings are optional; the hashed ones are fine for one paper
-    if not (ctx.llm.enabled and env("HELIX_USE_GEMINI_EMBED", "0") == "1"):
+    if not (ctx.llm.enabled and env("VERIPAPER_USE_GEMINI_EMBED", "0") == "1"):
         return
     man = json.loads((ctx.derived / "index" / "manifest.json").read_text())
     if man["embedder"].startswith("gemini"):
         return
     rows = [json.loads(l) for l in (ctx.derived / "index" / "meta.jsonl").read_text().splitlines()]
     vecs = ctx.llm.embed([r["text"] for r in rows])
-    core.index_set(ctx.derived, "gemini:" + env("HELIX_MODEL_EMBED", "text-embedding-004"), list(zip([r["id"] for r in rows], vecs)))
+    core.index_set(ctx.derived, "gemini:" + env("VERIPAPER_MODEL_EMBED", "text-embedding-004"), list(zip([r["id"] for r in rows], vecs)))
 
 
 def auto_data_checks(ctx):
@@ -182,7 +182,7 @@ def collection_summary(dossiers, out_dir, workspace, log):
     total_s = sum(d["run"]["seconds"] for d in dossiers)
     total_usd = sum(d["run"]["budget"]["usd"] for d in dossiers)
     L.append(f"{len(dossiers)} papers · {total_s:.0f}s total ({total_s / max(len(dossiers), 1):.0f}s/paper) · ${total_usd:.3f} total")
-    L += ["", "<sub>HelixReview — Daniel Valdez</sub>", ""]
+    L += ["", "<sub>VeriPaper — Daniel Valdez</sub>", ""]
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     (Path(out_dir) / "collection_summary.md").write_text("\n".join(L))
     (Path(out_dir) / "collection_summary.json").write_text(json.dumps({"llm": r, "papers": [d["paper_id"] for d in dossiers]}, indent=2))
@@ -208,7 +208,7 @@ def review_collection(input_dir, out_dir, workspace):
             traceback.print_exc()
             return None
 
-    with ThreadPoolExecutor(max_workers=env_num("HELIX_PARALLEL_PAPERS", 2)) as pool:
+    with ThreadPoolExecutor(max_workers=env_num("VERIPAPER_PARALLEL_PAPERS", 2)) as pool:
         dossiers = [d for d in pool.map(one, papers) if d]
     collection_summary(dossiers, out_dir, workspace, log)
     return dossiers
@@ -217,7 +217,7 @@ def review_collection(input_dir, out_dir, workspace):
 def review_project(project_dir):
     """Called by the API server: <project>/files/<paper> → runs/<paper>."""
     project_dir = Path(project_dir)
-    ws = Path(env("HELIX_WORKSPACE", "./workspace"))
+    ws = Path(env("VERIPAPER_WORKSPACE", "./workspace"))
     log_path = project_dir / "events.jsonl"
     log = EventLog(log_path)
     meta = json.loads((project_dir / "project.json").read_text())

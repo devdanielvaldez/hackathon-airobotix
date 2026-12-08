@@ -1,4 +1,4 @@
-# HelixReview: especificación completa
+# VeriPaper: especificación completa
 
 Autor: Daniel Valdez <hello@daniel-valdez.com> · Estado al 2026-12-08
 

@@ -1,4 +1,4 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
 // Workers: little scripts the agents write (recompute a p-value, refit a
@@ -68,8 +68,8 @@ pub fn run(req: WorkerReq, root: &Path) -> Result<WorkerRes> {
     }
 
     let (file, interp) = match req.lang.as_str() {
-        "python" | "py" => ("main.py", config::var("HELIX_WORKER_PYTHON", "python3")),
-        "r" | "R" => ("main.R", config::var("HELIX_WORKER_RSCRIPT", "Rscript")),
+        "python" | "py" => ("main.py", config::var("VERIPAPER_WORKER_PYTHON", "python3")),
+        "r" | "R" => ("main.R", config::var("VERIPAPER_WORKER_RSCRIPT", "Rscript")),
         "sh" | "bash" => ("main.sh", "sh".to_string()),
         other => bail!("unsupported worker language: {other}"),
     };
@@ -78,9 +78,9 @@ pub fn run(req: WorkerReq, root: &Path) -> Result<WorkerRes> {
         std::fs::write(dir.join("PURPOSE.txt"), p)?;
     }
 
-    let timeout = req.timeout_secs.unwrap_or(config::num("HELIX_WORKER_TIMEOUT_SECS", 90));
-    let cpu = config::num("HELIX_WORKER_CPU_SECS", 60u64);
-    let max_out = config::num("HELIX_WORKER_MAX_OUTPUT_KB", 512usize) * 1024;
+    let timeout = req.timeout_secs.unwrap_or(config::num("VERIPAPER_WORKER_TIMEOUT_SECS", 90));
+    let cpu = config::num("VERIPAPER_WORKER_CPU_SECS", 60u64);
+    let max_out = config::num("VERIPAPER_WORKER_MAX_OUTPUT_KB", 512usize) * 1024;
 
     let t0 = Instant::now();
     let mut child = Command::new("sh")

@@ -1,4 +1,4 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
 // Everything configurable comes from env vars (see .env.example). We load a
@@ -42,5 +42,5 @@ pub fn num<T: std::str::FromStr>(key: &str, default: T) -> T {
 }
 
 pub fn workspace() -> PathBuf {
-    PathBuf::from(var("HELIX_WORKSPACE", "./workspace"))
+    PathBuf::from(var("VERIPAPER_WORKSPACE", "./workspace"))
 }

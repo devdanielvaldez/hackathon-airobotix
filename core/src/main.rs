@@ -1,8 +1,8 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
-// `helix` is one binary with subcommands. The Python agents call it as a
-// subprocess (JSON in, JSON out) and the UI talks to `helix serve`.
+// `veripaper` is one binary with subcommands. The Python agents call it as a
+// subprocess (JSON in, JSON out) and the UI talks to `veripaper serve`.
 
 mod browser;
 mod config;
@@ -20,7 +20,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
-#[command(name = "helix", version, about = "HelixReview core — by Daniel Valdez")]
+#[command(name = "veripaper", version, about = "VeriPaper core — by Daniel Valdez")]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,

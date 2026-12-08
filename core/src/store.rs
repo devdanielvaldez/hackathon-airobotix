@@ -1,4 +1,4 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
 // Small embedded vector store. No server, no extra process: a flat f32 matrix
@@ -7,7 +7,7 @@
 //
 // Embeddings: by default a local hashed n-gram embedder (free, deterministic,
 // offline). When Gemini embeddings are available the Python side computes
-// them and pushes them in with `helix index-set`, which swaps the matrix.
+// them and pushes them in with `veripaper index-set`, which swaps the matrix.
 
 use crate::config;
 use crate::model::Chunk;
@@ -41,7 +41,7 @@ pub struct Hit<'a> {
 impl VectorStore {
     pub fn create(dir: &Path) -> Result<Self> {
         std::fs::create_dir_all(dir)?;
-        let dim = config::num("HELIX_EMBED_DIM", 512usize);
+        let dim = config::num("VERIPAPER_EMBED_DIM", 512usize);
         Ok(Self {
             dir: dir.to_path_buf(),
             manifest: Manifest { dim, count: 0, embedder: "hash-ngram-v1".into() },

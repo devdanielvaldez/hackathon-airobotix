@@ -1,4 +1,4 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
 // HTTP API for the web UI. Projects live on disk under the workspace:
@@ -66,7 +66,7 @@ fn safe_name(s: &str) -> String {
 pub async fn serve() -> anyhow::Result<()> {
     std::fs::create_dir_all(projects_root())?;
     let mut app = Router::new()
-        .route("/api/health", get(|| async { Json(json!({"ok": true, "name": "helixreview", "author": "Daniel Valdez"})) }))
+        .route("/api/health", get(|| async { Json(json!({"ok": true, "name": "veripaper", "author": "Daniel Valdez"})) }))
         .route("/api/projects", get(list_projects).post(create_project))
         .route("/api/projects/{id}", get(get_project).patch(update_project))
         .route("/api/projects/{id}/upload", post(upload))
@@ -85,13 +85,13 @@ pub async fn serve() -> anyhow::Result<()> {
         .layer(CorsLayer::permissive());
 
     // serve the built UI if it's there
-    let dist = PathBuf::from(config::var("HELIX_UI_DIST", "./web/dist"));
+    let dist = PathBuf::from(config::var("VERIPAPER_UI_DIST", "./web/dist"));
     if dist.join("index.html").exists() {
         app = app.fallback_service(ServeDir::new(&dist).fallback(ServeFile::new(dist.join("index.html"))));
     }
 
-    let addr = format!("{}:{}", config::var("HELIX_HOST", "127.0.0.1"), config::var("HELIX_PORT", "8787"));
-    println!("helix api listening on http://{addr}");
+    let addr = format!("{}:{}", config::var("VERIPAPER_HOST", "127.0.0.1"), config::var("VERIPAPER_PORT", "8787"));
+    println!("veripaper api listening on http://{addr}");
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     axum::serve(listener, app).await?;
     Ok(())
@@ -317,11 +317,11 @@ async fn run_ingest(AxPath(id): AxPath<String>) -> ApiResult {
 /// Kick off the Python orchestrator for the whole project in the background.
 async fn run_agents(AxPath(id): AxPath<String>) -> ApiResult {
     let d = project_dir(&id)?;
-    let py = config::var("HELIX_PYTHON", "python3");
-    let agents_dir = std::fs::canonicalize(config::var("HELIX_AGENTS_DIR", "./agents")).map_err(err)?;
+    let py = config::var("VERIPAPER_PYTHON", "python3");
+    let agents_dir = std::fs::canonicalize(config::var("VERIPAPER_AGENTS_DIR", "./agents")).map_err(err)?;
     let log = std::fs::File::create(d.join("runs").join("orchestrator.log")).map_err(err)?;
     let child = std::process::Command::new(py)
-        .args(["-m", "helixreview", "project"])
+        .args(["-m", "veripaper", "project"])
         .arg(&d)
         .env("PYTHONPATH", &agents_dir)
         .stdout(log.try_clone().map_err(err)?)

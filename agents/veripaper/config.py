@@ -1,4 +1,4 @@
-# HelixReview — agents layer
+# VeriPaper — agents layer
 # Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 #
 # Same env vars as the Rust core (see .env.example). Stdlib only on purpose:
@@ -42,9 +42,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def core_bin():
-    p = Path(env("HELIX_CORE_BIN", str(ROOT / "core/target/release/helix")))
+    p = Path(env("VERIPAPER_CORE_BIN", str(ROOT / "core/target/release/veripaper")))
     return p if p.is_absolute() else (ROOT / p).resolve()
 
 
 def llm_enabled():
-    return env("HELIX_LLM_PROVIDER", "gemini") != "offline" and bool(env("GEMINI_API_KEY"))
+    return env("VERIPAPER_LLM_PROVIDER", "gemini") != "offline" and bool(env("GEMINI_API_KEY"))

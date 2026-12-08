@@ -1,4 +1,4 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
 // Ingest = read a paper folder, classify each file, segment everything into
@@ -102,8 +102,8 @@ pub fn ingest(root: &Path, out: &Path, paper_id: Option<String>, log: Option<&Pa
         .unwrap_or_default();
 
     let files = list_files(root);
-    let chunk_chars: usize = config::num("HELIX_CHUNK_CHARS", 1200);
-    let overlap: usize = config::num("HELIX_CHUNK_OVERLAP", 150);
+    let chunk_chars: usize = config::num("VERIPAPER_CHUNK_CHARS", 1200);
+    let overlap: usize = config::num("VERIPAPER_CHUNK_OVERLAP", 150);
 
     // files are independent, so do them in parallel
     let results: Vec<FileOut> = files

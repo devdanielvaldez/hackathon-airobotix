@@ -1,7 +1,7 @@
-# HelixReview — agents layer
+# VeriPaper — agents layer
 # Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 #
-# Thin bridge to the Rust `helix` binary. Anything heavy (pdf parsing, search,
+# Thin bridge to the Rust `veripaper` binary. Anything heavy (pdf parsing, search,
 # running code, fetching pages) goes through here.
 
 import json
@@ -17,7 +17,7 @@ class CoreError(RuntimeError):
 def _run(args, stdin=None, timeout=600):
     p = subprocess.run([str(core_bin()), *args], input=stdin, capture_output=True, text=True, timeout=timeout)
     if p.returncode != 0:
-        raise CoreError(p.stderr.strip()[-800:] or f"helix {args[0]} failed")
+        raise CoreError(p.stderr.strip()[-800:] or f"veripaper {args[0]} failed")
     return json.loads(p.stdout) if p.stdout.strip() else None
 
 

@@ -1,4 +1,4 @@
-// HelixReview — core engine
+// VeriPaper — core engine
 // Copyright (c) 2026 Daniel Valdez <hello@daniel-valdez.com>. All rights reserved.
 //
 // The agents' own browser. Plain HTTP + HTML→text, no Chrome, no JS engine.
@@ -39,15 +39,15 @@ static LAST: Lazy<Mutex<Option<Instant>>> = Lazy::new(|| Mutex::new(None));
 
 fn client() -> Result<reqwest::blocking::Client> {
     Ok(reqwest::blocking::Client::builder()
-        .user_agent(config::var("HELIX_WEB_USER_AGENT", "HelixReview/0.1"))
-        .timeout(Duration::from_secs(config::num("HELIX_WEB_TIMEOUT_SECS", 20)))
+        .user_agent(config::var("VERIPAPER_WEB_USER_AGENT", "VeriPaper/0.1"))
+        .timeout(Duration::from_secs(config::num("VERIPAPER_WEB_TIMEOUT_SECS", 20)))
         .redirect(reqwest::redirect::Policy::limited(6))
         .build()?)
 }
 
-// be polite: one request every HELIX_WEB_RATE_MS per process
+// be polite: one request every VERIPAPER_WEB_RATE_MS per process
 fn throttle() {
-    let gap = Duration::from_millis(config::num("HELIX_WEB_RATE_MS", 350));
+    let gap = Duration::from_millis(config::num("VERIPAPER_WEB_RATE_MS", 350));
     let mut last = LAST.lock().unwrap();
     if let Some(t) = *last {
         let el = t.elapsed();
@@ -76,7 +76,7 @@ pub fn fetch(url: &str, cache_dir: &Path) -> Result<Page> {
     let status = resp.status().as_u16();
     let final_url = resp.url().to_string();
     let ctype = resp.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
-    let max = config::num("HELIX_WEB_MAX_PAGE_KB", 800usize) * 1024;
+    let max = config::num("VERIPAPER_WEB_MAX_PAGE_KB", 800usize) * 1024;
     let bytes = resp.bytes()?;
     let bytes = &bytes[..bytes.len().min(max)];
 

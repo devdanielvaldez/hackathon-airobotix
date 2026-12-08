@@ -1,9 +1,9 @@
-# HelixReview
+# VeriPaper
 
 **Revisión de papers científicos con agentes de IA: reproduce el análisis y cita la evidencia.**
 Autor: **Daniel Valdez** · <hello@daniel-valdez.com> · AI Robotix Hackathon 2026
 
-HelixReview lee un paper junto con sus datos, suplementos y código. Extrae las afirmaciones principales, reparte el trabajo entre agentes especialistas que **rehacen los cálculos** en un sandbox y genera un dossier en el que **cada hallazgo apunta a su fuente exacta**: paper ID + página, sección, tabla o figura, o archivo + filas o líneas. Antes de escribir el dossier, un verificador automático comprueba cada cita.
+VeriPaper lee un paper junto con sus datos, suplementos y código. Extrae las afirmaciones principales, reparte el trabajo entre agentes especialistas que **rehacen los cálculos** en un sandbox y genera un dossier en el que **cada hallazgo apunta a su fuente exacta**: paper ID + página, sección, tabla o figura, o archivo + filas o líneas. Antes de escribir el dossier, un verificador automático comprueba cada cita.
 
 ---
 
@@ -42,7 +42,7 @@ Sin `GEMINI_API_KEY` el sistema funciona en **modo offline**: ingesta, segmentac
                 └───────────────┬─────────────────────────────────┘
                                 │ HTTP + SSE
 ┌───────────────────────────────▼──────────────────────────────────────┐
-│ helix (Rust) — core/                                                 │
+│ veripaper (Rust) — core/                                                 │
 │  ingest/   PDF por página, secciones, captions, imágenes; CSV/XLSX → CSV│
 │  store     índice vectorial embebido (f32 + jsonl), búsqueda híbrida    │
 │  verify    verificador de citas (quote ↔ ubicación)                    │
@@ -52,7 +52,7 @@ Sin `GEMINI_API_KEY` el sistema funciona en **modo offline**: ingesta, segmentac
 └───────────────────────────────▲──────────────────────────────────────┘
                                 │ subprocess JSON
 ┌───────────────────────────────┴──────────────────────────────────────┐
-│ helixreview (Python) — agents/                                        │
+│ veripaper (Python) — agents/                                        │
 │  orchestrator  extrae claims → decide qué agentes crear → reparte      │
 │  agents        methods · stats · data · code · figures · literature    │
 │                · domain expert (a medida)                              │
@@ -73,7 +73,7 @@ Sin `GEMINI_API_KEY` el sistema funciona en **modo offline**: ingesta, segmentac
 
 ### 2. Cómo verifica los claims
 1. El **orquestador** extrae entre 3 y 8 claims principales, cada uno con su ubicación y una cita textual.
-2. Planifica los agentes según lo que hay: sin datos no se crea el auditor de datos, sin código no se crea el reproductor de código. El máximo de agentes es `HELIX_MAX_AGENTS`.
+2. Planifica los agentes según lo que hay: sin datos no se crea el auditor de datos, sin código no se crea el reproductor de código. El máximo de agentes es `VERIPAPER_MAX_AGENTS`.
 3. Los agentes trabajan en paralelo con herramientas: `search_paper`, `read_page`, `read_table`, **`run_python`** (worker en sandbox con los datos montados en `./inputs`), `look_at_image` (visión), PubMed, OpenAlex, NCBI Gene, búsqueda web y `fetch_url`.
 4. Cada veredicto (Verified / Contradicted / Cannot be assessed) lleva evidencia con una **cita textual**.
 
@@ -85,7 +85,7 @@ Sin `GEMINI_API_KEY` el sistema funciona en **modo offline**: ingesta, segmentac
 
 ## Interfaz y API
 
-`./core/target/release/helix serve` levanta la API en `:8787` y sirve la UI si existe `web/dist`.
+`./core/target/release/veripaper serve` levanta la API en `:8787` y sirve la UI si existe `web/dist`.
 Endpoints: `/api/projects` (CRUD), `/upload` (multipart con descripción por archivo), `/import` (carpeta local), `/ingest`, `/run`, `/events` (SSE), `/search`, `/worker`, `/api/web/fetch` y `/api/web/search`.
 Un proyecto agrupa la descripción, el tema, las preguntas, las instrucciones y los archivos de un caso.
 
@@ -93,10 +93,10 @@ Un proyecto agrupa la descripción, el tema, las preguntas, las instrucciones y 
 
 | | |
 |---|---|
-| Modelos | Gemini `gemini-2.5-pro` (razonamiento: claims, agentes, síntesis) y `gemini-2.5-flash` (planificación, visión). Configurable con `HELIX_MODEL_*` |
-| Embeddings | Locales (hash n-gram, sin costo). Opcional: `text-embedding-004` con `HELIX_USE_GEMINI_EMBED=1` |
+| Modelos | Gemini `gemini-2.5-pro` (razonamiento: claims, agentes, síntesis) y `gemini-2.5-flash` (planificación, visión). Configurable con `VERIPAPER_MODEL_*` |
+| Embeddings | Locales (hash n-gram, sin costo). Opcional: `text-embedding-004` con `VERIPAPER_USE_GEMINI_EMBED=1` |
 | APIs externas | Google Gemini API · NCBI E-utilities (PubMed, Gene) · OpenAlex · DuckDuckGo HTML (búsqueda web de respaldo) |
-| Presupuesto por paper | `HELIX_MAX_TOKENS_PER_PAPER`, `HELIX_MAX_USD_PER_PAPER` (0.60 por defecto), `HELIX_MAX_MINUTES_PER_PAPER` (8) |
+| Presupuesto por paper | `VERIPAPER_MAX_TOKENS_PER_PAPER`, `VERIPAPER_MAX_USD_PER_PAPER` (0.60 por defecto), `VERIPAPER_MAX_MINUTES_PER_PAPER` (8) |
 | Tiempo y costo | Se mide en cada ejecución y queda en `dossier.json → run` y en `collection_summary.md`. Offline: unos 2 s para los 5 papers. *Con Gemini: pendiente de medir cuando haya key.* |
 | Caché | Las respuestas del LLM, de la literatura y de la web se guardan en disco, así que una segunda ejecución es casi gratis |
 
@@ -112,8 +112,8 @@ Otro caso observado: en el PDF de NEJM (Meigs 2008) los encabezados del cuerpo n
 ## Estructura del repositorio
 
 ```
-core/      motor Rust (binario `helix`)
-agents/    capa de agentes Python (`python -m helixreview`)
+core/      motor Rust (binario `veripaper`)
+agents/    capa de agentes Python (`python -m veripaper`)
 web/       interfaz React (en desarrollo)
 docs/      especificación completa del sistema
 run.sh     punto de entrada único
