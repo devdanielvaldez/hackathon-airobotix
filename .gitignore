@@ -1,0 +1,19 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# build
+core/target/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# runtime output
+workspace/
+output/
+.cache/
+.DS_Store
