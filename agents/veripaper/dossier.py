@@ -12,6 +12,7 @@ import json
 import re
 
 from . import core
+from .appraisal import appraisal_score
 
 VERDICTS = ("Verified", "Contradicted", "Cannot be assessed")
 RECS = ("Accept", "Minor revision", "Major revision", "Reject")
@@ -133,12 +134,15 @@ Problems and gaps:
 {problems}
 Candidate questions:
 {questions}
+Methods appraisal ({guideline}, {score}% of items reported): risk of bias {rob}
+Reproducibility: {repro}
 
 Return JSON: {{"summary": str (<=150 words, what the paper claims, neutral),
  "recommendation": "Accept|Minor revision|Major revision|Reject", "confidence": "high|medium|low",
  "recommendation_rationale": str (2-4 sentences tied to the verdicts above),
  "questions": [str] (<=8, specific, deduplicated)}}
-The recommendation must follow from the verdicts; if most claims could not be assessed, lower the confidence."""
+The recommendation must follow from the verdicts, the methods appraisal and the reproducibility status;
+write as a scientific referee (precise, hedged where evidence is thin, no hype). If most claims could not be assessed, lower the confidence."""
 
 
 def cap_words(text, n=150):
@@ -150,17 +154,15 @@ def cap_words(text, n=150):
     return cut[: end + 1] if end > len(cut) // 2 else cut + "…"
 
 
-def synthesize(ctx, meta, merged, checks, problems, questions):
-    r = ctx.llm.json(
-        SYNTH_PROMPT.format(
-            paper_id=ctx.paper_id, title=meta.get("title"),
-            claims="\n".join(f"[{c['id']}] {c['text']} → {c['verdict']} ({c['confidence']})" for c in merged),
-            checks="\n".join(f"- {x.get('item')}: {x.get('status')} — {x.get('detail', '')[:200]}" for x in checks) or "none",
-            problems="\n".join(f"- ({p.get('type')}) {p.get('description', '')[:200]}" for p in problems) or "none",
-            questions="\n".join(f"- {q}" for q in questions) or "none",
-        ),
-        tier="reasoning",
-    )
+def synthesize(ctx, meta, merged, checks, problems, questions, appr=None, repro=None):
+    try:
+        r = _synth_call(ctx, meta, merged, checks, problems, questions, appr or {}, repro or {})
+    except Exception as e:  # out of budget / model down: still write the dossier
+        ctx.log.emit("synthesis", "error", msg=str(e)[:200])
+        return {"summary": cap_words(f"{meta.get('title') or ctx.paper_id}. " + " ".join(c["text"] for c in merged[:3])),
+                "recommendation": "Not determined", "confidence": "none",
+                "recommendation_rationale": f"The synthesis step failed ({type(e).__name__}); verdicts above stand on their own.",
+                "questions": questions[:8]}
     if r is None:
         summ = f"{meta.get('title') or ctx.paper_id}. Main statements extracted from the paper: " + " ".join(c["text"] for c in merged[:3])
         return {"summary": cap_words(summ), "recommendation": "Not determined", "confidence": "none",
@@ -173,11 +175,36 @@ def synthesize(ctx, meta, merged, checks, problems, questions):
     return r
 
 
+def _synth_call(ctx, meta, merged, checks, problems, questions, appr, repro):
+    return ctx.llm.json(
+        SYNTH_PROMPT.format(
+            paper_id=ctx.paper_id, title=meta.get("title"),
+            claims="\n".join(f"[{c['id']}] {c['text']} → {c['verdict']} ({c['confidence']})" for c in merged),
+            checks="\n".join(f"- {x.get('item')}: {x.get('status')} — {x.get('detail', '')[:200]}" for x in checks) or "none",
+            problems="\n".join(f"- ({p.get('type')}) {p.get('description', '')[:200]}" for p in problems) or "none",
+            questions="\n".join(f"- {q}" for q in questions) or "none",
+            guideline=appr.get("guideline", "n/a"), score=appraisal_score(appr) if appr else "n/a",
+            rob=", ".join(f"{r.get('domain')}={r.get('judgement')}" for r in appr.get("risk_of_bias") or []) or "not assessed",
+            repro=json.dumps(repro) if repro else "n/a",
+        ),
+        tier="reasoning", reserve=True,
+    )
+
+
 def render_md(d):
     pid = d["paper_id"]
     L = [f"# Review dossier — {d['title']}", "",
-         f"`paper_id: {pid}`" + (f" · DOI: {d['doi']}" if d.get("doi") else ""), "",
-         "## 1. Summary", "", d["summary"], "", "## 2. Main claims", ""]
+         f"`paper_id: {pid}`" + (f" · DOI: {d['doi']}" if d.get("doi") else ""), ""]
+    pv = d.get("provenance") or {}
+    if pv:
+        rp = d.get("reproducibility") or {}
+        L += ["| | |", "|---|---|",
+              f"| Study type | {d.get('study_type') or 'n/a'} · field: {d.get('field') or 'n/a'} |",
+              f"| Reporting guideline | {(d.get('appraisal') or {}).get('guideline', 'n/a')} — completeness {d.get('appraisal_score') if d.get('appraisal_score') is not None else 'n/a'}% |",
+              f"| Reproducibility | {rp.get('status', 'n/a')} ({rp.get('verified', 0)} verified · {rp.get('failed', 0)} failed · {rp.get('not_run', 0)} not run · {rp.get('sandbox_runs', 0)} sandbox runs) |",
+              f"| Language model | **{pv.get('provider')}** — " + (", ".join(f"{m} ×{v['calls']}" for m, v in pv.get("models", {}).items()) or "no calls") + " |",
+              f"| Recommendation | **{d['recommendation']}** (confidence: {d['confidence']}) |", ""]
+    L += ["## 1. Summary", "", d["summary"], "", "## 2. Main claims", ""]
     for c in d["claims"]:
         L.append(f"{c['id']}. {c['text']} — stated at {cite(pid, c)}")
     L += ["", "## 3. Evidence check", ""]
@@ -185,12 +212,17 @@ def render_md(d):
         flag = " ⚠ agents disagreed" if c.get("agents_disagree") else ""
         L.append(f"### Claim {c['id']} — **{c['verdict']}** (confidence: {c['confidence']}){flag}")
         L.append("")
+        if c.get("certainty"):
+            L.append(f"*Certainty of evidence: **{c['certainty']['level']}** — {'; '.join(c['certainty']['reasons'])}.*")
+            L.append("")
         for a in c["assessments"]:
             L.append(f"- *{a.get('agent', 'agent')}* → {a['verdict']}: {a.get('rationale', '').strip()}")
             if a.get("reproduction"):
                 L.append(f"  - Reproduction: {a['reproduction']}" + (f" (worker `{a['worker_id']}`)" if a.get("worker_id") else ""))
             for e in a.get("evidence", []):
                 L.append(f"  - {cite(pid, e)} “{e['quote']}”")
+        if c.get("challenge"):
+            L.append(f"- ⚖ skeptic review weakened this verdict (was {c['challenge']['before']}): {c['challenge'].get('issue') or ''}")
         if not c["assessments"]:
             L.append("- No agent produced an assessment for this claim.")
         for rc in c.get("related_checks", []):
@@ -212,8 +244,30 @@ def render_md(d):
     L += [f"- {p['description']}" + "".join(f" {cite(pid, e)}" for e in p.get("evidence", [])) for p in miss] or ["- none found"]
     L += ["", "## 6. Questions for the authors", ""]
     L += [f"{i}. {q}" for i, q in enumerate(d["questions"], 1)] or ["- none"]
-    L += ["", "## 7. Recommendation", "", f"**{d['recommendation']}** — confidence: {d['confidence']}", "", d.get("recommendation_rationale", ""), "",
-          "---", f"<sub>Generated by VeriPaper (Daniel Valdez). Model: {d['run']['model']}. "
+    L += ["", "## 7. Recommendation", "", f"**{d['recommendation']}** — confidence: {d['confidence']}", "", d.get("recommendation_rationale", ""), ""]
+    ap = d.get("appraisal") or {}
+    if ap.get("items"):
+        L += [f"## Appendix A. Methods appraisal — {ap['guideline']} ({ap.get('scope', '')})", "",
+              "| Item | Status | Note | Source |", "|---|---|---|---|"]
+        for it in ap["items"]:
+            src = " ".join(cite(pid, e) for e in it.get("evidence", [])) or "—"
+            L.append(f"| {it.get('item')} | {it.get('status')} | {(it.get('note') or '').replace('|', '/')} | {src} |")
+        if ap.get("risk_of_bias"):
+            L += ["", "**Risk of bias**", "", "| Domain | Judgement | Rationale |", "|---|---|---|"]
+            L += [f"| {r.get('domain')} | {r.get('judgement')} | {(r.get('rationale') or '').replace('|', '/')} |" for r in ap["risk_of_bias"]]
+        if ap.get("threats_to_validity"):
+            L += ["", "**Threats to validity**", ""] + [f"- {t}" for t in ap["threats_to_validity"]]
+        L.append("")
+    if pv:
+        L += ["## Appendix B. Provenance and limitations of this review", "",
+              f"- Language model provider: **{pv.get('provider')}** (configured: {pv.get('configured')})"]
+        L += [f"  - `{m}`: {v['calls']} calls, {v['tokens_in']} in / {v['tokens_out']} out tokens" for m, v in pv.get("models", {}).items()]
+        L += [f"- Calls {pv.get('calls')} · cache hits {pv.get('cache_hits')} · retries {pv.get('retries')} · model fallbacks {pv.get('fallbacks')}",
+              f"- Cost (estimate): ${pv.get('usd')} · wall time {pv.get('seconds')}s · {pv.get('date')} · {pv.get('software')}",
+              f"- Citations machine-checked: {d['run']['citations']['checked']} (rejected: {d['run']['citations']['rejected']})"]
+        L += [f"- ⚠ {x}" for x in pv.get("limitations", [])]
+        L.append("")
+    L += ["---", f"<sub>Generated by VeriPaper (Daniel Valdez). Model: {d['run']['model']}. "
           f"Citations checked: {d['run']['citations']['checked']}, rejected: {d['run']['citations']['rejected']}. "
           f"Time: {d['run']['budget']['seconds']}s · Cost: ${d['run']['budget']['usd']}.</sub>", ""]
     return "\n".join(L)

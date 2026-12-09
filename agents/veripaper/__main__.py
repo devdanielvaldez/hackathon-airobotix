@@ -20,7 +20,14 @@ def main():
     r.add_argument("--workspace", default=env("VERIPAPER_WORKSPACE", "./workspace"))
     p = sub.add_parser("project", help="review a project created in the web UI")
     p.add_argument("dir")
+    sub.add_parser("llm-status", help="print which LLM provider a run would use (json)")
     a = ap.parse_args()
+    if a.cmd == "llm-status":
+        import json
+
+        from .llm import status
+        print(json.dumps(status()))
+        return
 
     t0 = time.time()
     if a.cmd == "run":

@@ -10,8 +10,9 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import core, dossier
+from . import appraisal, core, dossier
 from .agents.base import Agent
+from .agents import research
 from .agents.orchestrator import extract_claims, plan_agents
 from .config import env, env_num
 from .context import PaperContext
@@ -77,6 +78,8 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
                     reports.append(fut.result())
                 except Exception as e:
                     log.emit("orchestrator", "agent.error", msg=str(e)[:300])
+        # second pass: one targeted agent for claims the specialists couldn't assess
+        reports += research.gap_round(ctx, claims, dossier.merge_claims([dict(c) for c in claims], reports))
     else:
         log.emit("orchestrator", "offline", msg="no LLM key: claims located, not judged")
 
@@ -90,10 +93,14 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
                              "evidence": [dict(e) for e in a["evidence"]]})
     questions = list(dict.fromkeys(q for r in reports for q in (r.get("questions") or [])))
 
+    # methods appraisal against the matching reporting guideline
+    appr = appraisal.appraise(ctx, meta)
+
     # citation verification over everything that carries evidence
     claim_items = [{"evidence": [{k: c.get(k) for k in ("file", "page", "section", "quote")}]} for c in claims]
     assessments = [a for r in reports for a in (r.get("assessments") or [])]
-    stats, rejected = dossier.verify_evidence(ctx, claim_items + assessments + checks + problems)
+    appr_items = (appr.get("items") or []) + (appr.get("risk_of_bias") or [])
+    stats, rejected = dossier.verify_evidence(ctx, claim_items + assessments + checks + problems + appr_items)
     for c, ci in zip(claims, claim_items):
         if ci["evidence"]:
             c.update({k: ci["evidence"][0].get(k) for k in ("file", "page", "section")})
@@ -105,14 +112,27 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
     log.emit("verifier", "citations", **stats)
 
     merged = dossier.merge_claims(claims, reports)
+    challenges = research.skeptic(ctx, merged)
+    for c in merged:
+        c["certainty"] = appraisal.certainty(c)
     dossier.attach_related_checks(merged, auto)
-    syn = dossier.synthesize(ctx, meta, merged, checks, problems, questions)
+    repro = appraisal.reproducibility(checks, reports)
+    syn = dossier.synthesize(ctx, meta, merged, checks, problems, questions, appr, repro)
+    if ctx.llm.enabled:
+        rec, conf, why = appraisal.calibrate(syn["recommendation"], syn["confidence"], merged, appr, repro)
+        if (rec, conf) != (syn["recommendation"], syn["confidence"]):
+            syn["recommendation_rationale"] = (syn.get("recommendation_rationale", "") + f" [Calibrated from {syn['recommendation']} "
+                                               f"({syn['confidence']}) to {rec} ({conf}) by rule: " + "; ".join(why) + ".]").strip()
+            syn["recommendation"], syn["confidence"] = rec, conf
     d = {
         "paper_id": pid, "title": meta.get("title") or pid, "doi": meta.get("doi"), "field": meta.get("field"),
         "datasets": meta.get("datasets", []),
         "summary": syn["summary"], "claims": merged, "data_code_checks": checks, "problems": problems,
         "questions": syn.get("questions", questions)[:8], "recommendation": syn["recommendation"], "confidence": syn["confidence"],
-        "recommendation_rationale": syn.get("recommendation_rationale", ""),
+        "recommendation_rationale": syn.get("recommendation_rationale", ""), "skeptic": challenges,
+        "study_type": meta.get("study_type"), "appraisal": appr, "appraisal_score": appraisal.appraisal_score(appr),
+        "reproducibility": repro,
+        "provenance": appraisal.provenance(ctx, len(reports), sum(bool(r.get("incomplete")) for r in reports), t0),
         "run": {"model": ctx.llm.name, "budget": ctx.budget.report(), "citations": stats, "seconds": round(time.time() - t0, 1),
                 "agents": [r.get("workers") for r in reports]},
     }
@@ -172,7 +192,12 @@ def collection_summary(dossiers, out_dir, workspace, log):
         f"## {d['paper_id']} — {d['title']} ({d.get('field')})\nDatasets: {', '.join(d.get('datasets') or []) or 'n/a'}\n"
         f"Recommendation: {d['recommendation']} ({d['confidence']})\n" + "\n".join(f"- [{c['id']}] {c['text'][:200]} → {c['verdict']}" for c in d["claims"])
         for d in dossiers)
-    r = llm.json(COLLECTION_PROMPT.format(n=len(dossiers), papers=brief), tier="reasoning") if llm.enabled else None
+    r = None
+    if llm.enabled:
+        try:
+            r = llm.json(COLLECTION_PROMPT.format(n=len(dossiers), papers=brief), tier="reasoning")
+        except Exception as e:  # the per-paper dossiers are already written; don't lose the table over this
+            log.emit("pipeline", "collection.error", msg=str(e)[:300])
 
     L = ["# Collection summary", "", "| Paper | Claims | Verified | Contradicted | Cannot be assessed | Recommendation |", "|---|---|---|---|---|---|"]
     for d in dossiers:
