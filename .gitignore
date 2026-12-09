@@ -17,3 +17,6 @@ workspace/
 output/
 .cache/
 .DS_Store
+
+# local editor/design tooling
+.impeccable/

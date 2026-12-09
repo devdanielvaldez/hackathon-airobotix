@@ -28,7 +28,7 @@ class PaperContext:
         self.workspace = Path(workspace)
         self.log = EventLog(Path(log_path))
         self.budget = Budget()
-        self.llm = LLM(self.budget, self.workspace / "cache" / "llm")
+        self.llm = LLM(self.budget, self.workspace / "cache" / "llm", log=self.log)
         self.lit = Literature(self.workspace / "cache" / "literature")
         self.inventory = json.loads((self.derived / "inventory.json").read_text())
 

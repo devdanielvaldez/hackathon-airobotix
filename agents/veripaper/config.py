@@ -47,4 +47,13 @@ def core_bin():
 
 
 def llm_enabled():
-    return env("VERIPAPER_LLM_PROVIDER", "gemini") != "offline" and bool(env("GEMINI_API_KEY"))
+    # gemini with a key, or a local ollama as primary/fallback; "offline" forces heuristics
+    prov = env("VERIPAPER_LLM_PROVIDER", "gemini")
+    if prov == "offline":
+        return False
+    if prov == "gemini" and env("GEMINI_API_KEY"):
+        return True
+    if prov == "ollama" or env("VERIPAPER_LLM_FALLBACK", "ollama") == "ollama":
+        from .llm import ollama_available
+        return ollama_available()
+    return False

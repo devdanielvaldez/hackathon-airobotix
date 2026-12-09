@@ -71,15 +71,23 @@ def paper_text(ctx: PaperContext, max_chars=24000):
 
 def extract_claims(ctx: PaperContext):
     text, main = paper_text(ctx)
-    r = ctx.llm.json(
-        CLAIMS_PROMPT.replace("{files}", ctx.files_brief()).replace("{captions}", ctx.captions_brief()[:4000]).replace("{text}", text),
-        tier="reasoning",
-    )
-    if r is None:
+    try:
+        r = _claims_call(ctx, text)
+    except Exception as e:  # model down or out of quota: located-but-unjudged beats no dossier
+        ctx.log.emit("orchestrator", "claims.error", msg=str(e)[:200])
+        r = None
+    if r is None or not r.get("claims"):
         return offline_claims(ctx, main)
     for c in r.get("claims", []):
         c["cite"] = f"{c.get('file')} p.{c.get('page')}"
     return r
+
+
+def _claims_call(ctx, text):
+    return ctx.llm.json(
+        CLAIMS_PROMPT.replace("{files}", ctx.files_brief()).replace("{captions}", ctx.captions_brief()[:4000]).replace("{text}", text),
+        tier="reasoning", reserve=True,
+    )
 
 
 # Sentences that usually carry a paper's conclusions
@@ -118,14 +126,11 @@ def plan_agents(ctx: PaperContext, meta):
     claims = meta["claims"]
     has_data = any(f["kind"] == "table" for f in ctx.inventory["files"])
     has_code = any(f["kind"] == "code" for f in ctx.inventory["files"])
-    r = ctx.llm.json(
-        PLAN_PROMPT.format(
-            max_agents=max_agents, catalog="; ".join(f"{k}: {v}" for k, v in CATALOG.items()), paper_id=ctx.paper_id,
-            field=meta.get("field"), study_type=meta.get("study_type"), files=ctx.files_brief(),
-            claims="\n".join(f"[{c['id']}] {c['text']}" for c in claims),
-        ),
-        tier="fast",
-    )
+    try:
+        r = _plan_call(ctx, meta, max_agents, claims)
+    except Exception as e:
+        ctx.log.emit("orchestrator", "plan.error", msg=str(e)[:200])
+        r = None
     if r and r.get("agents"):
         plan = r["agents"][:max_agents]
     else:
@@ -144,3 +149,14 @@ def plan_agents(ctx: PaperContext, meta):
         a["role"] = a.get("role") or CATALOG.get(a["name"], "a careful scientific reviewer.")
     ctx.log.emit("orchestrator", "plan", agents=[a["name"] for a in plan], reason=(r or {}).get("reason", "default plan"))
     return plan
+
+
+def _plan_call(ctx, meta, max_agents, claims):
+    return ctx.llm.json(
+        PLAN_PROMPT.format(
+            max_agents=max_agents, catalog="; ".join(f"{k}: {v}" for k, v in CATALOG.items()), paper_id=ctx.paper_id,
+            field=meta.get("field"), study_type=meta.get("study_type"), files=ctx.files_brief(),
+            claims="\n".join(f"[{c['id']}] {c['text']}" for c in claims),
+        ),
+        tier="fast",
+    )

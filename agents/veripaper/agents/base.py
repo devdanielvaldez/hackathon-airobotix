@@ -7,6 +7,7 @@
 
 import json
 
+from ..config import env_num
 from ..context import PaperContext, Toolbox
 from ..llm import BudgetExceeded
 
@@ -68,27 +69,48 @@ class Agent:
 
     def run(self):
         self.ctx.log.emit(self.name, "agent.start", msg=self.focus[:120], claims=[c["id"] for c in self.claims])
-        convo = self.brief()
+        brief = self.brief()
+        steps = []  # (model turn, observation) pairs; old ones get compacted
         for step in range(self.max_steps):
-            last = step == self.max_steps - 1
-            prompt = convo + ("\n\nThis is your LAST turn: return the final report now." if last else "")
+            # wrap up early when the paper's budget is nearly spent, so the
+            # work done so far still ends up in a report
+            last = step == self.max_steps - 1 or self.ctx.budget.fraction_used() > env_num("VERIPAPER_AGENT_WRAPUP_AT", 0.8)
+            prompt = self._prompt(brief, steps) + ("\n\nThis is your LAST turn: return the final report now." if last else "")
             try:
-                r = self.ctx.llm.json(prompt, system=self.system(), tier="reasoning")
+                r = self.ctx.llm.json(prompt, system=self.system(), tier="reasoning", reserve=last)
             except BudgetExceeded:
                 self.ctx.log.emit(self.name, "budget", msg="budget exhausted, stopping")
                 break
+            except Exception as e:  # one bad turn shouldn't lose the whole agent
+                self.ctx.log.emit(self.name, "agent.turn_error", msg=str(e)[:200])
+                if last:
+                    break
+                steps.append(({"error": "previous turn failed"}, f"model error: {str(e)[:200]}. Continue or return the final report."))
+                continue
             if r is None:
                 break
             self._save({"step": step, "model": r})
             if "final" in r:
                 self.ctx.log.emit(self.name, "agent.done", steps=step + 1)
-                return self._tag(r["final"])
+                return self._tag(r["final"] or {})
+            if last:
+                break
             act = r.get("action") or {}
             obs = self.tools.call(act.get("tool", ""), act.get("args") or {})
             self._save({"step": step, "observation": obs[:2000]})
-            convo += f"\n\n# Step {step + 1}\nYou: {json.dumps(r, ensure_ascii=False)[:1500]}\nTool result: {obs}"
+            steps.append((r, obs))
         self.ctx.log.emit(self.name, "agent.incomplete")
-        return self._tag({"assessments": [], "data_code_checks": [], "problems": [], "questions": []})
+        return self._tag({"assessments": [], "data_code_checks": [], "problems": [], "questions": [], "incomplete": True})
+
+    def _prompt(self, brief, steps, keep=4, old_chars=700):
+        # recent observations in full, older ones shortened: long agent runs
+        # otherwise resend the same table dumps every turn
+        out = [brief]
+        for i, (r, obs) in enumerate(steps):
+            if i < len(steps) - keep and len(obs) > old_chars:
+                obs = obs[:old_chars] + " …[older result shortened; re-run the tool if you need it]"
+            out.append(f"# Step {i + 1}\nYou: {json.dumps(r, ensure_ascii=False)[:1500]}\nTool result: {obs}")
+        return "\n\n".join(out)
 
     def _tag(self, final):
         for k in ("assessments", "data_code_checks", "problems"):
