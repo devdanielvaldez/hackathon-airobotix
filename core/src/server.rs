@@ -79,6 +79,7 @@ pub async fn serve() -> anyhow::Result<()> {
         .route("/api/projects/{id}/events", get(events))
         .route("/api/projects/{id}/search", get(search))
         .route("/api/projects/{id}/worker", post(worker))
+        .route("/api/llm/status", get(llm_status))
         .route("/api/web/fetch", post(web_fetch))
         .route("/api/web/search", post(web_search))
         .layer(DefaultBodyLimit::max(512 * 1024 * 1024))
@@ -413,4 +414,19 @@ struct WebSearch {
 async fn web_search(Json(b): Json<WebSearch>) -> ApiResult {
     let r = tokio::task::spawn_blocking(move || browser::search(&b.q, b.max.unwrap_or(8))).await.map_err(err)?.map_err(err)?;
     Ok(Json(json!(r)))
+}
+
+/// Which LLM provider a run would use right now (Gemini, local Ollama or
+/// offline). The python side owns that logic, so ask it.
+async fn llm_status() -> ApiResult {
+    let py = config::var("VERIPAPER_PYTHON", "python3");
+    let agents_dir = std::fs::canonicalize(config::var("VERIPAPER_AGENTS_DIR", "./agents")).map_err(err)?;
+    let out = tokio::task::spawn_blocking(move || {
+        std::process::Command::new(py).args(["-m", "veripaper", "llm-status"]).env("PYTHONPATH", &agents_dir).output()
+    })
+    .await
+    .map_err(err)?
+    .map_err(err)?;
+    let v: Value = serde_json::from_slice(&out.stdout).map_err(|_| err(String::from_utf8_lossy(&out.stderr).chars().take(400).collect::<String>()))?;
+    Ok(Json(v))
 }
