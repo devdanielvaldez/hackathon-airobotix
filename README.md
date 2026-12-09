@@ -87,6 +87,24 @@ Ejemplo real (Strittmatter 1993, p.1): el paper reporta 0.50 ± 0.06 frente a 0.
 
 Tests: `cd agents && python3 -m unittest discover tests` (valores de referencia de scipy).
 
+### 2c. Flujos de investigación de segunda pasada
+- **Ronda de vacíos (`gap_closer`):** si tras los especialistas quedan claims en *Cannot be assessed* y el paper trae datos, código o suplementos, el orquestador lanza un agente dirigido que recibe *por qué* falló la primera pasada y busca otra ruta (otra tabla, un recálculo, una figura).
+- **Escéptico:** una llamada por paper contrainterroga cada veredicto fuerte con sus citas y pasajes nuevos del índice. Solo puede **debilitar** (bajar la confianza o devolver a *Cannot be assessed*), nunca reforzar. Los cambios aparecen en el dossier (⚖) y en `dossier.json → skeptic`.
+- Ambos dependen del presupuesto: solo corren si queda margen.
+
+### Robustez del LLM
+- Cadena de modelos: si un modelo da 404, sin cuota o sin créditos, se pasa al siguiente; si Gemini entero falla, **todo pasa a Ollama local** y no se reintenta Gemini durante `VERIPAPER_GEMINI_RETRY_AFTER_SECS`.
+- 429 respeta el `retryDelay` de Google; JSON roto o cortado se repara con una segunda petición; `MALFORMED_FUNCTION_CALL` se corrige con un aviso.
+- Presupuesto con reserva: los agentes cierran su informe al 80 %, y la extracción de claims y la síntesis pueden usar un 25 % extra, así que una ejecución nunca termina sin dossier.
+- El historial de cada agente se compacta (observaciones antiguas recortadas) para no reenviar las mismas tablas en cada paso.
+
+### Modo local con Ollama
+```bash
+ollama pull qwen2.5:7b qwen2.5:3b qwen2.5vl:3b
+VERIPAPER_LLM_PROVIDER=ollama ./run.sh /ruta/a/papers   # o déjalo en gemini: Ollama entra solo si Gemini falla
+```
+Gratis, pero más lento (CPU) y menos fino; el verificador de citas descarta igual cualquier cita inventada.
+
 ### 3. Cómo escribe el dossier
 - **Verificador de citas (Rust):** cada cita textual se busca en la ubicación indicada. El resultado es `exact` o `fuzzy` (se acepta), `moved` (se corrige la ubicación) o `not_found` (**se descarta**). Un veredicto fuerte que se queda sin evidencia se rebaja a *Cannot be assessed*.
 - Fusión por claim: gana la mayor confianza; en caso de empate se elige *Contradicted* (criterio conservador). Los desacuerdos se marcan.
@@ -94,6 +112,12 @@ Tests: `cd agents && python3 -m unittest discover tests` (valores de referencia 
 - Problemas documentados y **vacíos de información** van separados (sección 5).
 
 ## Interfaz y API
+
+```bash
+./run.sh ui        # compila la UI la primera vez y sirve API + UI en http://127.0.0.1:8787
+```
+Desarrollo de la UI con recarga en caliente: `./core/target/release/veripaper serve` en una terminal y `cd web && npm run dev` en otra (http://localhost:5173, con proxy a la API).
+Módulos: Resumen (KPIs, ingerir y revisar), Archivos (importar carpeta o subir con descripción), Actividad (registro en vivo y estado de cada agente), Dossiers (veredictos, citas que abren el PDF en la página, marcas del escéptico), Colección y Buscar (índice híbrido).
 
 `./core/target/release/veripaper serve` levanta la API en `:8787` y sirve la UI si existe `web/dist`.
 Endpoints: `/api/projects` (CRUD), `/upload` (multipart con descripción por archivo), `/import` (carpeta local), `/ingest`, `/run`, `/events` (SSE), `/search`, `/worker`, `/api/web/fetch` y `/api/web/search`.
@@ -103,8 +127,8 @@ Un proyecto agrupa la descripción, el tema, las preguntas, las instrucciones y 
 
 | | |
 |---|---|
-| Modelos | Gemini `gemini-2.5-pro` (razonamiento: claims, agentes, síntesis) y `gemini-2.5-flash` (planificación, visión). Configurable con `VERIPAPER_MODEL_*` |
-| Embeddings | Locales (hash n-gram, sin costo). Opcional: `text-embedding-004` con `VERIPAPER_USE_GEMINI_EMBED=1` |
+| Modelos | Gemini `gemini-3.8-flash` (razonamiento: claims, agentes, síntesis) y `gemini-3.5-flash-lite` (planificación, visión), con cadena de respaldo `VERIPAPER_MODEL_FALLBACKS`. Respaldo local: Ollama (`qwen2.5:7b` / `qwen2.5:3b` / `qwen2.5vl:3b`). Configurable con `VERIPAPER_MODEL_*` y `VERIPAPER_OLLAMA_*` |
+| Embeddings | Locales (hash n-gram, sin costo). Opcional: `gemini-embedding-001` con `VERIPAPER_USE_GEMINI_EMBED=1` |
 | APIs externas | Google Gemini API · NCBI E-utilities (PubMed, Gene) · OpenAlex · DuckDuckGo HTML (búsqueda web de respaldo) |
 | Presupuesto por paper | `VERIPAPER_MAX_TOKENS_PER_PAPER`, `VERIPAPER_MAX_USD_PER_PAPER` (0.60 por defecto), `VERIPAPER_MAX_MINUTES_PER_PAPER` (8) |
 | Tiempo y costo | Se mide en cada ejecución y queda en `dossier.json → run` y en `collection_summary.md`. Offline (ingesta + statcheck + cruce de datos + dossiers): ~1.7 s para los 5 papers. *Con Gemini: pendiente de medir cuando haya key.* |
@@ -124,7 +148,7 @@ Otro caso observado: en el PDF de NEJM (Meigs 2008) los encabezados del cuerpo n
 ```
 core/      motor Rust (binario `veripaper`)
 agents/    capa de agentes Python (`python -m veripaper`)
-web/       interfaz React (en desarrollo)
+web/       interfaz React (Vite + TypeScript + Tailwind)
 docs/      especificación completa del sistema
 run.sh     punto de entrada único
 ```
