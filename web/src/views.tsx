@@ -135,7 +135,7 @@ export function Overview({ p, events, dossiers, onChanged, go }: { p: Project; e
         <Kpi label="Claims evaluados" value={claims.length} accent="indigo" hint={`${parts[0].value} verified · ${parts[1].value} contradicted`} icon={<Microscope className="h-4 w-4" />} />
         <Kpi label="Citas verificadas" value={cites} accent="green" hint={`${rejected} rechazadas por el verificador`} icon={<CheckCircle2 className="h-4 w-4" />} />
         {est > 0 && usd === 0
-          ? <Kpi label="Costo estimado" value={`$${est.toFixed(3)}`} hint={`~${Math.round(estMin)} min con Gemini · proyección, no gastado`} icon={<Gauge className="h-4 w-4" />} />
+          ? <Kpi label="Costo · tiempo" value={<>${est.toFixed(3)} <span className="text-lg font-medium text-slate-400">· ~{Math.round(estMin)} min</span></>} hint="estimado con Gemini (proyección)" icon={<Gauge className="h-4 w-4" />} />
           : <Kpi label="Costo · tiempo" value={`$${usd.toFixed(3)}`} hint={`${Math.round(secs)} s en total (estimado)`} icon={<Gauge className="h-4 w-4" />} />}
       </div>
 
