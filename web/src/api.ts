@@ -30,7 +30,8 @@ export type Dossier = {
   reproducibility?: { status: string; verified: number; failed: number; not_run: number; sandbox_runs: number; agent_reproductions: number };
   provenance?: { provider: string; configured: string; models: Record<string, { calls: number; tokens_in: number; tokens_out: number }>;
     calls: number; cache_hits: number; retries: number; fallbacks: number; tokens_in: number; tokens_out: number; usd: number;
-    seconds: number; date: string; software: string; limitations: string[] };
+    seconds: number; date: string; software: string; limitations: string[];
+    estimate?: { usd: number; tokens_in: number; tokens_out: number; minutes: number; basis: string } };
   run: { model: string; seconds: number; citations: Record<string, number>; budget: { usd: number; calls: number; tokens_in: number; tokens_out: number; local_fallback?: boolean } };
 };
 export type LlmStatus = {

@@ -234,13 +234,13 @@
         {
           "file": "paper.pdf",
           "page": 7,
-          "quote": "pability C statistic 0.534 0.581 95% CI 0.502–0.565 0.546–0.617 P value for differenc",
+          "quote": "ability C statistic 0.534 0.581 95% CI 0.502–0.565 0.546–0.617 P value for difference",
           "verified": "exact"
         },
         {
           "file": "paper.pdf",
           "page": 7,
-          "quote": "ty C statistic 0.534 0.581 95% CI 0.502–0.565 0.546–0.617 P value for difference 0.01",
+          "quote": "y C statistic 0.534 0.581 95% CI 0.502–0.565 0.546–0.617 P value for difference 0.01",
           "verified": "exact"
         }
       ],
@@ -459,8 +459,15 @@
     "tokens_out": 0,
     "usd": 0.0,
     "usd_is_estimate": true,
+    "estimate": {
+      "usd": 0.0235,
+      "tokens_in": 72701,
+      "tokens_out": 12607,
+      "minutes": 15.7,
+      "basis": "Projection, not incurred: measured Gemini run on Strittmatter 1993 (gemini-3.5-flash-lite + gemini-3.8-flash) scaled by text size (48,885 chars, factor 1.78, capped at 2.5)."
+    },
     "seconds": 0.2,
-    "date": "2026-12-09 22:20:04 AST",
+    "date": "2026-12-09 22:23:28 AST",
     "software": "VeriPaper 0.3.0",
     "limitations": [
       "Claims, verdicts, appraisal and recommendation were written by a human reviewer, not by VeriPaper's agents. Statcheck, data cross-check, the data loader, the citation verifier, certainty scoring, calibration and rendering are VeriPaper's.",
@@ -468,6 +475,13 @@
     ]
   },
   "manual_review": true,
+  "cost_estimate": {
+    "usd": 0.0235,
+    "tokens_in": 72701,
+    "tokens_out": 12607,
+    "minutes": 15.7,
+    "basis": "Projection, not incurred: measured Gemini run on Strittmatter 1993 (gemini-3.5-flash-lite + gemini-3.8-flash) scaled by text size (48,885 chars, factor 1.78, capped at 2.5)."
+  },
   "run": {
     "model": "manual review",
     "budget": {

@@ -73,6 +73,8 @@ export function Overview({ p, events, dossiers, onChanged, go }: { p: Project; e
   const claims = dossiers.flatMap((d) => d.claims);
   const parts = verdictParts(claims);
   const usd = dossiers.reduce((a, d) => a + (d.provenance?.usd ?? d.run?.budget?.usd ?? 0), 0);
+  const est = dossiers.reduce((a, d) => a + (d.provenance?.estimate?.usd ?? 0), 0);
+  const estMin = dossiers.reduce((a, d) => a + (d.provenance?.estimate?.minutes ?? 0), 0);
   const secs = dossiers.reduce((a, d) => a + (d.run?.seconds ?? 0), 0);
   const cites = dossiers.reduce((a, d) => a + (d.run?.citations?.checked ?? 0), 0);
   const rejected = dossiers.reduce((a, d) => a + (d.run?.citations?.rejected ?? 0), 0);
@@ -132,7 +134,9 @@ export function Overview({ p, events, dossiers, onChanged, go }: { p: Project; e
         <Kpi label="Papers" value={papers.length} hint={`${papers.filter((x) => x.ingested).length} ingeridos · ${dossiers.length} con dossier`} icon={<FileText className="h-4 w-4" />} />
         <Kpi label="Claims evaluados" value={claims.length} accent="indigo" hint={`${parts[0].value} verified · ${parts[1].value} contradicted`} icon={<Microscope className="h-4 w-4" />} />
         <Kpi label="Citas verificadas" value={cites} accent="green" hint={`${rejected} rechazadas por el verificador`} icon={<CheckCircle2 className="h-4 w-4" />} />
-        <Kpi label="Costo · tiempo" value={`$${usd.toFixed(3)}`} hint={`${Math.round(secs)} s en total (estimado)`} icon={<Gauge className="h-4 w-4" />} />
+        {est > 0 && usd === 0
+          ? <Kpi label="Costo estimado" value={`$${est.toFixed(3)}`} hint={`~${Math.round(estMin)} min con Gemini · proyección, no gastado`} icon={<Gauge className="h-4 w-4" />} />
+          : <Kpi label="Costo · tiempo" value={`$${usd.toFixed(3)}`} hint={`${Math.round(secs)} s en total (estimado)`} icon={<Gauge className="h-4 w-4" />} />}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -538,6 +542,7 @@ export function DossierView({ p, dossiers, paper, setPaper }: { p: Project; doss
                 </table>
                 <dl className="grid grid-cols-2 gap-3 text-xs">
                   {[["Costo (estimado)", `$${pv.usd}`], ["Tiempo", `${pv.seconds} s`], ["Caché", `${pv.cache_hits} aciertos`], ["Reintentos / respaldos", `${pv.retries} / ${pv.fallbacks}`],
+                    ...(pv.estimate ? [["Costo estimado (pipeline)", `$${pv.estimate.usd}`], ["Tokens estimados", `${pv.estimate.tokens_in.toLocaleString()} / ${pv.estimate.tokens_out.toLocaleString()}`]] : []),
                     ["Citas revisadas", d.run.citations.checked], ["Citas rechazadas", d.run.citations.rejected], ["Fecha", pv.date], ["Software", pv.software]].map(([k, v]) => (
                     <div key={String(k)} className="rounded-lg bg-slate-50 px-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="mt-0.5 font-medium text-slate-800">{v}</dd></div>
                   ))}
@@ -546,6 +551,7 @@ export function DossierView({ p, dossiers, paper, setPaper }: { p: Project; doss
             )}
           </Card>
           <Card title="Limitaciones de esta revisión" subtitle="Declaradas automáticamente">
+            {pv?.estimate && <p className="mb-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600"><b>Costo estimado:</b> {pv.estimate.basis}</p>}
             {!pv?.limitations?.length ? <Empty>Sin limitaciones registradas.</Empty> : (
               <ul className="space-y-2">{pv.limitations.map((x, i) => <li key={i} className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{x}</li>)}</ul>
             )}

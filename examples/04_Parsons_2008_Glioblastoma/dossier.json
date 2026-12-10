@@ -164,7 +164,7 @@
         {
           "file": "paper.pdf",
           "page": 9,
-          "quote": "0.01 NF1 16/105 15% 0/22 0% 0/22 0% 15% 0.04 CDK4 0/22 0% 3/22 14% 0/22 0% 14% <0.01",
+          "quote": ".01 NF1 16/105 15% 0/22 0% 0/22 0% 15% 0.04 CDK4 0/22 0% 3/22 14% 0/22 0% 14% <0.01",
           "verified": "exact"
         },
         {
@@ -372,8 +372,15 @@
     "tokens_out": 0,
     "usd": 0.0,
     "usd_is_estimate": true,
-    "seconds": 0.2,
-    "date": "2026-12-09 22:20:04 AST",
+    "estimate": {
+      "usd": 0.0187,
+      "tokens_in": 57928,
+      "tokens_out": 10045,
+      "minutes": 12.5,
+      "basis": "Projection, not incurred: measured Gemini run on Strittmatter 1993 (gemini-3.5-flash-lite + gemini-3.8-flash) scaled by text size (38,952 chars, factor 1.42, capped at 2.5)."
+    },
+    "seconds": 0.3,
+    "date": "2026-12-09 22:23:29 AST",
     "software": "VeriPaper 0.3.0",
     "limitations": [
       "Claims, verdicts, appraisal and recommendation were written by a human reviewer, not by VeriPaper's agents. Statcheck, data cross-check, the data loader, the citation verifier, certainty scoring, calibration and rendering are VeriPaper's.",
@@ -381,6 +388,13 @@
     ]
   },
   "manual_review": true,
+  "cost_estimate": {
+    "usd": 0.0187,
+    "tokens_in": 57928,
+    "tokens_out": 10045,
+    "minutes": 12.5,
+    "basis": "Projection, not incurred: measured Gemini run on Strittmatter 1993 (gemini-3.5-flash-lite + gemini-3.8-flash) scaled by text size (38,952 chars, factor 1.42, capped at 2.5)."
+  },
   "run": {
     "model": "manual review",
     "budget": {
@@ -388,7 +402,7 @@
       "calls": 0,
       "tokens_in": 0,
       "tokens_out": 0,
-      "seconds": 0.2
+      "seconds": 0.3
     },
     "citations": {
       "checked": 13,
@@ -397,7 +411,7 @@
       "moved": 0,
       "rejected": 0
     },
-    "seconds": 0.2,
+    "seconds": 0.3,
     "agents": []
   }
 }

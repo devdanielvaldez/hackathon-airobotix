@@ -304,19 +304,19 @@
         {
           "file": "paper.pdf",
           "page": 1,
-          "quote": "adifferent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4",
+          "quote": "adifferent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 i",
           "verified": "exact"
         },
         {
           "file": "paper.pdf",
           "page": 1,
-          "quote": "rent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 in 91 a",
+          "quote": "ent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 in 91 ag",
           "verified": "exact"
         },
         {
           "file": "paper.pdf",
           "page": 1,
-          "quote": "n 91 age-matched unrelated controls was 0.16 ± 0.03 (Z = 2.44, P = 0.014). A functio",
+          "quote": "91 age-matched unrelated controls was 0.16 ± 0.03 (Z = 2.44, P = 0.014). A function",
           "verified": "exact"
         }
       ],
@@ -332,7 +332,7 @@
         {
           "file": "paper.pdf",
           "page": 4,
-          "quote": "ntrols Allele FAD This work* Ref. 20 E2 0.04 0.10 0.08 E3 0.44 0.73 0.78 E4 0.52 0.1",
+          "quote": "trols Allele FAD This work* Ref. 20 E2 0.04 0.10 0.08 E3 0.44 0.73 0.78 E4 0.52 0.16",
           "verified": "exact"
         },
         {
@@ -546,8 +546,15 @@
     "tokens_out": 0,
     "usd": 0.0,
     "usd_is_estimate": true,
+    "estimate": {
+      "usd": 0.0132,
+      "tokens_in": 40838,
+      "tokens_out": 7081,
+      "minutes": 8.8,
+      "basis": "Projection, not incurred: measured Gemini run on Strittmatter 1993 (gemini-3.5-flash-lite + gemini-3.8-flash) scaled by text size (27,460 chars, factor 1.00, capped at 2.5)."
+    },
     "seconds": 0.1,
-    "date": "2026-12-09 22:20:04 AST",
+    "date": "2026-12-09 22:23:28 AST",
     "software": "VeriPaper 0.3.0",
     "limitations": [
       "Claims, verdicts, appraisal and recommendation were written by a human reviewer, not by VeriPaper's agents. Statcheck, data cross-check, the data loader, the citation verifier, certainty scoring, calibration and rendering are VeriPaper's.",
@@ -555,6 +562,13 @@
     ]
   },
   "manual_review": true,
+  "cost_estimate": {
+    "usd": 0.0132,
+    "tokens_in": 40838,
+    "tokens_out": 7081,
+    "minutes": 8.8,
+    "basis": "Projection, not incurred: measured Gemini run on Strittmatter 1993 (gemini-3.5-flash-lite + gemini-3.8-flash) scaled by text size (27,460 chars, factor 1.00, capped at 2.5)."
+  },
   "run": {
     "model": "manual review",
     "budget": {

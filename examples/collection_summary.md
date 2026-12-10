@@ -33,4 +33,4 @@ Across the five papers, headline numbers reproduce from the authors' own supplie
 
 ## Run
 
-5 papers · manual review · $0 model cost
+5 papers · manual review · $0 model cost incurred · projected pipeline cost $0.105 (~70 min) with Gemini, based on the measured Strittmatter run
