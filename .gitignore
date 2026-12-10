@@ -20,3 +20,4 @@ output/
 
 # local editor/design tooling
 .impeccable/
+*.tsbuildinfo
