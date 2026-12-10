@@ -491,30 +491,4 @@ cargo build --release --manifest-path core/Cargo.toml
 
 ---
 
-## Hackathon scoring map
-
-```mermaid
-pie showData
-    title Rubric weight (points)
-    "Review quality" : 30
-    "Traceability" : 25
-    "Judgment" : 10
-    "Speed" : 10
-    "Cost" : 10
-    "Reproducibility" : 10
-    "Write-up" : 5
-```
-
-| Criterion | Where it's addressed |
-|---|---|
-| Review quality (30) | specialists + sandbox recomputation + gap round + methods appraisal |
-| Traceability (25) | locators on every chunk, Rust citation verifier, rejected citations kept on disk, provenance appendix |
-| Judgment (10) | *Cannot be assessed* by default, skeptic, GRADE-style certainty, calibrated recommendation |
-| Speed (10) | Rust + rayon ingest, parallel agents, step caps, disk cache |
-| Cost (10) | lite model for quick tasks, per-paper USD/token budget, free local fallback |
-| Reproducibility (10) | `./run.sh`, Docker, stdlib-only Python, every artefact written to disk |
-| Write-up (5) | this README, documented failures, agent transcripts |
-
----
-
 © 2026 Daniel Valdez. All rights reserved.
