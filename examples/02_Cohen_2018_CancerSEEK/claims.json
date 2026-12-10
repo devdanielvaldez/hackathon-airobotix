@@ -1,0 +1,57 @@
+{
+  "title": "Detection and localization of surgically resectable cancers with a multi-analyte blood test",
+  "doi": "10.1126/science.aar3247",
+  "field": "cancer diagnostics / liquid biopsy",
+  "study_type": "diagnostic accuracy (case-control) study",
+  "datasets": [
+    "1005 patients with stage I–III cancers of 8 types",
+    "812 healthy controls",
+    "supplementary tables S1–S11 (author workbook)"
+  ],
+  "claims": [
+    {
+      "id": 1,
+      "text": "Specificity is >99%: only 7 of 812 healthy controls scored positive.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "only 7 of 812 healthy controls scored positive",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 2,
+      "text": "Median sensitivity across the eight cancer types is 70%, ranging from 98% (ovary) to 33% (breast).",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 3,
+      "quote": "98% in ovarian cancers to 33% in breast cancers",
+      "cite": "paper.pdf p.3",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 3,
+      "text": "Sensitivities range from 69% to 98% for the five cancer types that have no screening test for average-risk people.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "The sensitivities ranged from 69 to 98% for the detection",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 4,
+      "text": "CancerSEEK localised the cancer to a small number of anatomic sites in a median of 83% of patients.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "localized the cancer to a small number of anatomic sites in a median of 83% of the patients.",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    }
+  ]
+}

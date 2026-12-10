@@ -1,0 +1,56 @@
+{
+  "title": "Single-cell transcriptomic analysis of Alzheimer's disease",
+  "doi": "10.1038/s41586-019-1195-2",
+  "field": "neuroscience / single-cell genomics",
+  "study_type": "single-nucleus RNA-seq, case-control (post-mortem)",
+  "datasets": [
+    "ROSMAP: 48 individuals (24 AD-pathology, 24 no-pathology), prefrontal cortex BA10",
+    "80,660 single-nucleus transcriptomes"
+  ],
+  "claims": [
+    {
+      "id": 1,
+      "text": "80,660 single-nucleus transcriptomes from the prefrontal cortex of 48 individuals (24 AD-pathology, 24 no-pathology) were analysed.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "We selected 24 individuals with high levels of β-amyloid and other",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 2,
+      "text": "Pathology-associated subpopulations exist across six major cell types, with the strongest changes early in pathological progression.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "The strongest disease-associated changes appeared early in pathological progression",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 3,
+      "text": "Female cells are over-represented in disease-associated subpopulations and transcriptional responses differ between sexes.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "we found that female cells were overrepresented in disease-associated subpopulations",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 4,
+      "text": "Myelination-related processes are recurrently perturbed in multiple cell types.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "myelination-related processes were recurrently perturbed in multiple cell types",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "title": "Genotype Score in Addition to Common Risk Factors for Prediction of Type 2 Diabetes",
+  "doi": "10.1056/NEJMoa0804742",
+  "field": "genetic epidemiology / diabetes",
+  "study_type": "prospective cohort, risk-prediction (prognostic) study",
+  "datasets": [
+    "Framingham Offspring Study (2377 genotyped participants, 255 incident cases, 28 years)"
+  ],
+  "claims": [
+    {
+      "id": 1,
+      "text": "255 new cases of diabetes occurred in 28 years of follow-up, and incidence rises across genotype-score groups.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "There were 255 new cases of diabetes during 28 years of follow-up.",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 2,
+      "text": "The sex-adjusted odds ratio for diabetes was 1.12 per risk allele (95% CI 1.07–1.17).",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "The sex-adjusted odds ratio for diabetes was 1.12 per risk allele",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 3,
+      "text": "Adding the genotype score raises the C statistic from 0.534 to 0.581 in a sex-only model (P = 0.01).",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "The C statistic was 0.534 without the genotype score and 0.581 with the score",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 4,
+      "text": "With full clinical risk factors the score adds almost nothing (C 0.900 vs 0.901, P = 0.49).",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "the C statistic was 0.900 without the genotype score and 0.901",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    }
+  ]
+}

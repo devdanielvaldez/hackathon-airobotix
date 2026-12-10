@@ -1,0 +1,495 @@
+{
+  "paper_id": "02_Cohen_2018_CancerSEEK",
+  "title": "Detection and localization of surgically resectable cancers with a multi-analyte blood test",
+  "doi": "10.1126/science.aar3247",
+  "field": "cancer diagnostics / liquid biopsy",
+  "datasets": [
+    "1005 patients with stage I–III cancers of 8 types",
+    "812 healthy controls",
+    "supplementary tables S1–S11 (author workbook)"
+  ],
+  "study_type": "diagnostic accuracy (case-control) study",
+  "summary": "Cohen et al. describe CancerSEEK, which combines cell-free DNA mutations in 16 genes with 8 protein biomarkers, and apply it to 1005 patients with non-metastatic cancers of eight types and 812 healthy controls. They report a median sensitivity of 70% across cancer types (69–98% for five types without screening tests), specificity above 99% (7 of 812 controls positive), and tissue-of-origin localisation in a median of 83% of patients.",
+  "claims": [
+    {
+      "id": 1,
+      "text": "Specificity is >99%: only 7 of 812 healthy controls scored positive.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "only 7 of 812 healthy controls scored positive",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Verified",
+      "confidence": "high",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 1,
+          "verdict": "Verified",
+          "confidence": "high",
+          "rationale": "Recomputed from Table S5: 7 positives among 812 'Normal' samples = 0.86% false-positive rate, specificity 99.1%.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "only 7 of 812 healthy controls scored positive",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": "Table S5 CancerSEEK Test Result, Normal: 7/812 positive → specificity 99.14%.",
+          "worker_id": "manual_recompute",
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "moderate",
+        "reasons": [
+          "independently recomputed in a sandbox worker",
+          "only 1 verified citation(s)"
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 2,
+      "text": "Median sensitivity across the eight cancer types is 70%, ranging from 98% (ovary) to 33% (breast).",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 3,
+      "quote": "98% in ovarian cancers to 33% in breast cancers",
+      "cite": "paper.pdf p.3",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Verified",
+      "confidence": "high",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 2,
+          "verdict": "Verified",
+          "confidence": "high",
+          "rationale": "Recomputed per tumour type from Table S5: ovary 98.1%, liver 97.7%, stomach 72.1%, pancreas 72.0%, oesophagus 68.9%, colorectum 64.9%, lung 58.7%, breast 33.5%. Median of the eight = 70.4%, matching the reported 70%.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "98% in ovarian cancers to 33% in breast cancers",
+              "page": 3,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": "Positive/total per type from Table S5 (1005 cancers): Ov 53/54, Li 43/44, St 49/68, Pa 67/93, Es 31/45, CRC 252/388, Lu 61/104, Br 70/209.",
+          "worker_id": "manual_recompute",
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "moderate",
+        "reasons": [
+          "independently recomputed in a sandbox worker",
+          "only 1 verified citation(s)"
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 3,
+      "text": "Sensitivities range from 69% to 98% for the five cancer types that have no screening test for average-risk people.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "The sensitivities ranged from 69 to 98% for the detection",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Verified",
+      "confidence": "high",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 3,
+          "verdict": "Verified",
+          "confidence": "high",
+          "rationale": "The five types without average-risk screening (ovary, liver, stomach, pancreas, oesophagus) give 68.9–98.1% in Table S5, i.e. 69–98% as reported.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "The sensitivities ranged from 69 to 98% for the detection",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": "Min 31/45 = 68.9% (oesophagus), max 53/54 = 98.1% (ovary).",
+          "worker_id": "manual_recompute",
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "moderate",
+        "reasons": [
+          "independently recomputed in a sandbox worker",
+          "only 1 verified citation(s)"
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 4,
+      "text": "CancerSEEK localised the cancer to a small number of anatomic sites in a median of 83% of patients.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "localized the cancer to a small number of anatomic sites in a median of 83% of the patients.",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Cannot be assessed",
+      "confidence": "low",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 4,
+          "verdict": "Cannot be assessed",
+          "confidence": "medium",
+          "rationale": "Localisation results (Table S9–S10, supplementary methods) were not re-derived in this review; the supplementary methods PDF could not be obtained.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "localized the cancer to a small number of anatomic sites in a median of 83% of the patients.",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": null,
+          "worker_id": null,
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "insufficient",
+        "reasons": [
+          "No verified evidence either way."
+        ]
+      },
+      "related_checks": []
+    }
+  ],
+  "data_code_checks": [
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_tables_S1_to_S11.xlsx [Table S7]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (612 values, median 14 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_tables_S1_to_S11.xlsx [Table S9]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (18 values, median 8 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_tables_S1_to_S11.xlsx [Table S10]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (35 values, median 16 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_tables_S1_to_S11.xlsx [Table S11]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (29 values, median 14 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S1.csv",
+      "status": "verified",
+      "detail": "66 rows × 7 cols parsed (122 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S10.csv",
+      "status": "verified",
+      "detail": "11 rows × 9 cols parsed (49 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S11.csv",
+      "status": "verified",
+      "detail": "35 rows × 4 cols parsed (56 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S2.csv",
+      "status": "verified",
+      "detail": "1029 rows × 6 cols parsed (1024 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S3.csv",
+      "status": "verified",
+      "detail": "44 rows × 4 cols parsed (0 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S4.csv",
+      "status": "verified",
+      "detail": "1824 rows × 13 cols parsed (7268 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S5.csv",
+      "status": "verified",
+      "detail": "1822 rows × 12 cols parsed (10704 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S6.csv",
+      "status": "verified",
+      "detail": "1824 rows × 45 cols parsed (58214 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S7.csv",
+      "status": "verified",
+      "detail": "158 rows × 11 cols parsed (765 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S8.csv",
+      "status": "verified",
+      "detail": "629 rows × 12 cols parsed (4382 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_tables_S1_to_S11_xlsx__Table_S9.csv",
+      "status": "verified",
+      "detail": "12 rows × 3 cols parsed (18 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    }
+  ],
+  "problems": [
+    {
+      "type": "documented_problem",
+      "description": "Sensitivity is strongly stage-dependent: recomputed from Table S5 it is 47.7% for stage I (95/199), 63.2% for stage II and 70.2% for stage III. The headline 70% median is driven by later-stage and high-sensitivity types and overstates performance for the early cancers a screening test targets.",
+      "evidence": []
+    },
+    {
+      "type": "documented_problem",
+      "description": "The design is case-control with known cancer patients and healthy volunteers; specificity and sensitivity in an average-risk screening population (with comorbidities and benign conditions) are likely lower.",
+      "evidence": []
+    },
+    {
+      "type": "missing_information",
+      "description": "The supplementary methods PDF and the exact cross-validation folds were not available in the supplied material, so the logistic-regression score cannot be retrained here.",
+      "evidence": []
+    },
+    {
+      "type": "missing_information",
+      "description": "Some supplementary material listed by the authors could not be obtained.",
+      "agent": "readme_rules",
+      "evidence": [
+        {
+          "file": "README.md",
+          "line_start": 8,
+          "line_end": 8,
+          "quote": "- The supplementary methods and figures PDF is linked here ([PubMed Central supplement](https://pmc.ncbi.nlm.nih.gov/articles/instance/6080308/bin/NIHMS982921-supplement-Supplementary_Material.pdf)). ",
+          "verified": "exact"
+        }
+      ]
+    },
+    {
+      "type": "missing_information",
+      "description": "No analysis code was supplied, so the computational pipeline could not be re-run.",
+      "agent": "inventory",
+      "evidence": []
+    }
+  ],
+  "questions": [
+    "What is the sensitivity for stage I disease by cancer type? Recomputed from Table S5 it is 47.7% overall.",
+    "How does specificity hold in controls with inflammatory or benign conditions that raise protein markers?",
+    "Were thresholds fixed before cross-validation, and how much did sensitivity vary across the 10 × 10 folds?",
+    "How were the 812 controls recruited and matched to the cancer cohort on age and sex?"
+  ],
+  "recommendation": "Major revision",
+  "confidence": "medium",
+  "recommendation_rationale": "The headline numbers reproduce exactly from the authors' own Table S5, which is a strength. But the case-control design (high risk of selection bias), the lack of external validation and stage-I sensitivity of about 48% mean the results do not yet support the implied screening use. These need to be addressed or clearly framed. [Calibrated from Major revision (high) to Major revision (medium) by rule: high risk of bias in: selection; 1 of 4 main claims could not be assessed.]",
+  "skeptic": [],
+  "appraisal": {
+    "guideline": "STARD",
+    "items": [
+      {
+        "item": "Index test described in detail",
+        "status": "reported",
+        "note": "16-gene cfDNA panel plus 8 proteins, logistic-regression score.",
+        "evidence": []
+      },
+      {
+        "item": "Reference standard and its rationale",
+        "status": "reported",
+        "note": "Histologically confirmed cancer vs healthy volunteers.",
+        "evidence": []
+      },
+      {
+        "item": "Participant recruitment and spectrum",
+        "status": "partially",
+        "note": "Case-control spectrum; not a screening population.",
+        "evidence": []
+      },
+      {
+        "item": "Blinding of test readers",
+        "status": "not_reported",
+        "note": "Not described in the main text.",
+        "evidence": []
+      },
+      {
+        "item": "Pre-specified test thresholds",
+        "status": "partially",
+        "note": "Threshold set for >99% specificity within cross-validation.",
+        "evidence": []
+      },
+      {
+        "item": "2x2 table or accuracy estimates with CIs",
+        "status": "reported",
+        "note": "Per-sample results in Table S5; sensitivities per type.",
+        "evidence": []
+      },
+      {
+        "item": "Independent validation set",
+        "status": "not_reported",
+        "note": "Cross-validation only, no external cohort.",
+        "evidence": []
+      },
+      {
+        "item": "Indeterminate results handling",
+        "status": "partially",
+        "note": "Samples below detection reported in tables.",
+        "evidence": []
+      },
+      {
+        "item": "Sample size rationale",
+        "status": "not_reported",
+        "note": "No formal sample-size justification.",
+        "evidence": []
+      },
+      {
+        "item": "Intended clinical use",
+        "status": "reported",
+        "note": "Screening for surgically resectable cancers.",
+        "evidence": []
+      }
+    ],
+    "risk_of_bias": [
+      {
+        "domain": "selection",
+        "judgement": "high",
+        "rationale": "Case-control design (diagnosed patients vs healthy volunteers) inflates accuracy.",
+        "evidence": []
+      },
+      {
+        "domain": "measurement",
+        "judgement": "low",
+        "rationale": "Assays and scoring described; per-sample data released.",
+        "evidence": []
+      },
+      {
+        "domain": "confounding",
+        "judgement": "some_concerns",
+        "rationale": "Age/sex matching of controls unclear.",
+        "evidence": []
+      },
+      {
+        "domain": "missing_data",
+        "judgement": "low",
+        "rationale": "Per-sample results available for all reported samples.",
+        "evidence": []
+      },
+      {
+        "domain": "selective_reporting",
+        "judgement": "some_concerns",
+        "rationale": "Median across types emphasised over stage-I sensitivity.",
+        "evidence": []
+      }
+    ],
+    "threats_to_validity": [
+      "Spectrum bias from case-control design",
+      "No external validation cohort",
+      "Low stage-I and breast-cancer sensitivity relative to headline figures"
+    ],
+    "scope": "diagnostic / prognostic accuracy studies"
+  },
+  "appraisal_score": 55,
+  "reproducibility": {
+    "status": "partially reproduced",
+    "verified": 11,
+    "failed": 0,
+    "not_run": 4,
+    "sandbox_runs": 0,
+    "agent_reproductions": 3
+  },
+  "provenance": {
+    "provider": "Manual review (no language model)",
+    "configured": "manual review — not generated by the agent pipeline",
+    "models": {},
+    "calls": 0,
+    "cache_hits": 0,
+    "retries": 0,
+    "fallbacks": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": 0.0,
+    "usd_is_estimate": true,
+    "seconds": 0.2,
+    "date": "2026-12-09 22:20:04 AST",
+    "software": "VeriPaper 0.3.0",
+    "limitations": [
+      "Claims, verdicts, appraisal and recommendation were written by a human reviewer, not by VeriPaper's agents. Statcheck, data cross-check, the data loader, the citation verifier, certainty scoring, calibration and rendering are VeriPaper's.",
+      "Recomputations were done by hand from the supplied tables; they are described in each assessment's 'Reproduction' line."
+    ]
+  },
+  "manual_review": true,
+  "run": {
+    "model": "manual review",
+    "budget": {
+      "usd": 0.0,
+      "calls": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.2
+    },
+    "citations": {
+      "checked": 9,
+      "exact": 9,
+      "fuzzy": 0,
+      "moved": 0,
+      "rejected": 0
+    },
+    "seconds": 0.2,
+    "agents": []
+  }
+}

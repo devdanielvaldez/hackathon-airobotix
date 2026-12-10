@@ -1,0 +1,57 @@
+{
+  "title": "Apolipoprotein E: High-avidity binding to β-amyloid and increased frequency of type 4 allele in late-onset familial Alzheimer disease",
+  "doi": "10.1073/pnas.90.5.1977",
+  "field": "neurogenetics / biochemistry",
+  "study_type": "genetic association (case-control) + in vitro binding",
+  "datasets": [
+    "30 late-onset familial AD families (83 affected)",
+    "91 age-matched unrelated controls",
+    "reference population (ref. 20)"
+  ],
+  "claims": [
+    {
+      "id": 1,
+      "text": "APOE-ε4 allele frequency is 0.50 ± 0.06 in 30 unrelated familial AD index patients vs 0.16 ± 0.03 in 91 age-matched controls (Z = 2.44, P = 0.014).",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 3,
+      "quote": "frequency found in the 91 controls (0.16 ± 0.03; Z = 2.44, P",
+      "cite": "paper.pdf p.3",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 2,
+      "text": "The ε4 frequency across all 83 affected members of the 30 families (0.52) matches the one-per-family estimate, and control frequencies match a larger population study.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 4,
+      "quote": "Table 1. APOE alleles of 83 patients in 30 families with familial",
+      "cite": "paper.pdf p.4",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 3,
+      "text": "ApoE in CSF binds synthetic βA4 peptide with high avidity, and amino acids 12–28 of βA4 are required.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "Amino acids 12-28 of the flA4 peptide are required.",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 4,
+      "text": "A functional role of the ApoE-ε4 isoform in the pathogenesis of late-onset familial AD is suggested.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "A functional role ofthe apolipoprotein E-E4 isoform in the pathogenesis of",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    }
+  ]
+}

@@ -449,6 +449,20 @@ Every run writes:
 
 ---
 
+## Example dossiers
+
+[`examples/`](examples/) has one dossier per starter paper (`dossier.md` / `dossier.json`, extracted claims, rejected citations) plus [`collection_summary.md`](examples/collection_summary.md).
+
+**How these were produced:** the claims, verdicts, methods appraisal and recommendations were written by hand (manual review), because the Gemini key hit its rate and credit limits before the deadline. Everything else is VeriPaper's: statcheck, the data↔paper cross-check, the table loader, the **citation verifier** (all 72 quotes matched their exact source location, 0 rejected), GRADE-style certainty, the recommendation calibration rule and the renderer. Each dossier states this in its provenance section (`"provider": "Manual review (no language model)"`). Agent-generated dossiers are produced by `./run.sh <papers>` or from the UI.
+
+| Paper | Recommendation | Key finding |
+|---|---|---|
+| Meigs 2008 | Minor revision | Table 3 C statistics and the Fig. 1B incidence gradient reproduce exactly; cohort 2,434 vs 2,377 unexplained |
+| Cohen 2018 (CancerSEEK) | Major revision | 7/812 false positives and the 70% median sensitivity reproduce from Table S5; stage I sensitivity recomputes to 47.7%; case-control design |
+| Strittmatter 1993 | Minor revision | ε4 association reproduces and is stronger than reported: Z ≈ 5.1 from the stated numbers vs printed Z = 2.44 |
+| Parsons 2008 | Major revision | IDH1 12/105 reproduces; survival benefit rests on 11 patients, unadjusted for age and secondary GBM |
+| Mathys 2019 | Minor revision (low confidence) | 24/24 balanced design reproduces; nuclei table covers 47 donors / 79,697 nuclei vs 48 / 80,660 reported |
+
 ## Measured runs
 
 Numbers from my machine (Intel i7-8850H, 16 GB, macOS). I'm only listing what I actually measured.

@@ -1,0 +1,577 @@
+{
+  "paper_id": "03_Strittmatter_1993_APOE_Alzheimers",
+  "title": "Apolipoprotein E: High-avidity binding to β-amyloid and increased frequency of type 4 allele in late-onset familial Alzheimer disease",
+  "doi": "10.1073/pnas.90.5.1977",
+  "field": "neurogenetics / biochemistry",
+  "datasets": [
+    "30 late-onset familial AD families (83 affected)",
+    "91 age-matched unrelated controls",
+    "reference population (ref. 20)"
+  ],
+  "study_type": "genetic association (case-control) + in vitro binding",
+  "summary": "Strittmatter et al. report that apolipoprotein E in cerebrospinal fluid binds synthetic βA4 (amyloid-β) peptide with high avidity, that ApoE immunoreactivity is present in senile plaques, vascular amyloid and neurofibrillary tangles, and that the APOE-ε4 allele is over-represented in late-onset familial Alzheimer disease (allele frequency 0.50 ± 0.06 in 30 index patients vs 0.16 ± 0.03 in 91 age-matched controls). They propose a functional role for the ApoE-ε4 isoform in disease pathogenesis.",
+  "claims": [
+    {
+      "id": 1,
+      "text": "APOE-ε4 allele frequency is 0.50 ± 0.06 in 30 unrelated familial AD index patients vs 0.16 ± 0.03 in 91 age-matched controls (Z = 2.44, P = 0.014).",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 3,
+      "quote": "frequency found in the 91 controls (0.16 ± 0.03; Z = 2.44, P",
+      "cite": "paper.pdf p.3",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Verified",
+      "confidence": "medium",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 1,
+          "verdict": "Verified",
+          "confidence": "medium",
+          "rationale": "The direction and size of the association are reproduced from the reported numbers, but the reported test statistic is not. Treating the ± values as standard errors of allele frequencies (they match: √(0.5·0.5/60)=0.065, √(0.16·0.84/182)=0.027), the difference gives Z = 0.34/√(0.06²+0.03²) = 5.07, and a two-proportion test on 60 vs 182 chromosomes gives an even larger Z. Z = 2.44 / P = 0.014 is internally consistent but does not follow from the stated frequencies. The association itself is therefore stronger than reported, not weaker.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "frequency found in the 91 controls (0.16 ± 0.03; Z = 2.44, P",
+              "page": 3,
+              "verified": "exact"
+            },
+            {
+              "file": "data/reported_e4_frequency_one_patient_per_family.csv",
+              "quote": "Age-matched unrelated study controls,91,0.16,0.03",
+              "row_start": 3,
+              "row_end": 3,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": "Z from reported means ± SE = 5.07 (reported 2.44); SE of 0.50 with 60 alleles = 0.065, of 0.16 with 182 alleles = 0.027.",
+          "worker_id": "manual_recompute",
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "high",
+        "reasons": [
+          "independently recomputed in a sandbox worker"
+        ]
+      },
+      "related_checks": [
+        {
+          "status": "verified",
+          "detail": "Reported Z = 2.44, P = 0.014; recomputed P ∈ [0.0145, 0.0149]",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "page": 1,
+              "quote": "Z = 2.44, P = 0.014",
+              "verified": "exact"
+            }
+          ]
+        },
+        {
+          "status": "failed",
+          "detail": "Reported 0.5 ± 0.06 vs 0.16 ± 0.03, Z = 2.44. (m1-m2)/sqrt(se1²+se2²) = 5.07 but the paper reports Z = 2.44; the ± values may be SDs not SEs, or a different test was used",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "page": 1,
+              "quote": "The alele frequency of the APOE-e4 in 30 random affected patients, each from adifferent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 in 91 age-matched unrelated controls was 0.16 ± 0.03 (Z = 2.44, P = 0.014).",
+              "verified": "exact"
+            }
+          ]
+        },
+        {
+          "status": "verified",
+          "detail": "Reported Z = 2.44, P = 0.014; recomputed P ∈ [0.0145, 0.0149]",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "page": 3,
+              "quote": "Z = 2.44, P = 0.014",
+              "verified": "exact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "text": "The ε4 frequency across all 83 affected members of the 30 families (0.52) matches the one-per-family estimate, and control frequencies match a larger population study.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 4,
+      "quote": "Table 1. APOE alleles of 83 patients in 30 families with familial",
+      "cite": "paper.pdf p.4",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Verified",
+      "confidence": "medium",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 2,
+          "verdict": "Verified",
+          "confidence": "medium",
+          "rationale": "Table 1 gives ε4 = 0.52 in 166 chromosomes from 83 familial AD patients vs 0.16 in study controls and 0.14 in the reference population of 2000 chromosomes, consistent with the one-per-family estimate. Caveat: the 83 patients are relatives, so the 166 chromosomes are not independent and this table cannot be used for a standard test; the authors correctly base their test on one patient per family.",
+          "evidence": [
+            {
+              "file": "data/table_1_allele_frequencies.csv",
+              "quote": "E4,0.52,166,0.16,182,0.14,2000",
+              "row_start": 4,
+              "row_end": 4,
+              "verified": "exact"
+            },
+            {
+              "file": "paper.pdf",
+              "quote": "Table 1. APOE alleles of 83 patients in 30 families with familial",
+              "page": 4,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": "Table 1 ε4 frequencies re-read from the supplied CSV: 0.52 (FAD, 166 chr), 0.16 (controls, 182 chr), 0.14 (reference, 2000 chr).",
+          "worker_id": "manual_recompute",
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "high",
+        "reasons": [
+          "independently recomputed in a sandbox worker"
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 3,
+      "text": "ApoE in CSF binds synthetic βA4 peptide with high avidity, and amino acids 12–28 of βA4 are required.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "Amino acids 12-28 of the flA4 peptide are required.",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Cannot be assessed",
+      "confidence": "low",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 3,
+          "verdict": "Cannot be assessed",
+          "confidence": "low",
+          "rationale": "Binding is shown with membrane-immobilised peptide assays and immunoblots (figures); no quantitative binding constants or raw densitometry are supplied, so 'high avidity' cannot be checked beyond the qualitative figures.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "Amino acids 12-28 of the flA4 peptide are required.",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": null,
+          "worker_id": null,
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "insufficient",
+        "reasons": [
+          "No verified evidence either way."
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 4,
+      "text": "A functional role of the ApoE-ε4 isoform in the pathogenesis of late-onset familial AD is suggested.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "A functional role ofthe apolipoprotein E-E4 isoform in the pathogenesis of",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Cannot be assessed",
+      "confidence": "low",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 4,
+          "verdict": "Cannot be assessed",
+          "confidence": "low",
+          "rationale": "This is an interpretation, explicitly framed as a suggestion. Association plus co-localisation does not establish a pathogenic mechanism; nothing in the supplied material tests causality.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "A functional role ofthe apolipoprotein E-E4 isoform in the pathogenesis of",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": null,
+          "worker_id": null,
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "insufficient",
+        "reasons": [
+          "No verified evidence either way."
+        ]
+      },
+      "related_checks": []
+    }
+  ],
+  "data_code_checks": [
+    {
+      "item": "Statistic check (z) p.1",
+      "status": "verified",
+      "detail": "Reported Z = 2.44, P = 0.014; recomputed P ∈ [0.0145, 0.0149]",
+      "evidence": [
+        {
+          "file": "paper.pdf",
+          "page": 1,
+          "quote": "Z = 2.44, P = 0.014",
+          "verified": "exact"
+        }
+      ],
+      "agent": "statcheck",
+      "raw": {
+        "test": "z",
+        "quote": "Z = 2.44, P = 0.014",
+        "reported": "Z = 2.44, P = 0.014",
+        "recomputed_p": [
+          0.01448521419486927,
+          0.014891789701184792
+        ],
+        "consistent": true,
+        "decision_error": false
+      }
+    },
+    {
+      "item": "Statistic check (diff_z) p.1",
+      "status": "failed",
+      "detail": "Reported 0.5 ± 0.06 vs 0.16 ± 0.03, Z = 2.44. (m1-m2)/sqrt(se1²+se2²) = 5.07 but the paper reports Z = 2.44; the ± values may be SDs not SEs, or a different test was used",
+      "evidence": [
+        {
+          "file": "paper.pdf",
+          "page": 1,
+          "quote": "The alele frequency of the APOE-e4 in 30 random affected patients, each from adifferent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 in 91 age-matched unrelated controls was 0.16 ± 0.03 (Z = 2.44, P = 0.014).",
+          "verified": "exact"
+        }
+      ],
+      "agent": "statcheck",
+      "raw": {
+        "test": "diff_z",
+        "quote": "The alele frequency of the APOE-e4 in 30 random affected patients, each from adifferent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 in 91 age-matched unrelated controls was 0.16 ± 0.03 (Z = 2.44, P = 0.014).",
+        "reported": "0.5 ± 0.06 vs 0.16 ± 0.03, Z = 2.44",
+        "recomputed_z": 5.07,
+        "consistent": false,
+        "detail": "(m1-m2)/sqrt(se1²+se2²) = 5.07 but the paper reports Z = 2.44; the ± values may be SDs not SEs, or a different test was used"
+      }
+    },
+    {
+      "item": "Statistic check (z) p.3",
+      "status": "verified",
+      "detail": "Reported Z = 2.44, P = 0.014; recomputed P ∈ [0.0145, 0.0149]",
+      "evidence": [
+        {
+          "file": "paper.pdf",
+          "page": 3,
+          "quote": "Z = 2.44, P = 0.014",
+          "verified": "exact"
+        }
+      ],
+      "agent": "statcheck",
+      "raw": {
+        "test": "z",
+        "quote": "Z = 2.44, P = 0.014",
+        "reported": "Z = 2.44, P = 0.014",
+        "recomputed_p": [
+          0.01448521419486927,
+          0.014891789701184792
+        ],
+        "consistent": true,
+        "decision_error": false
+      }
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/reported_e4_frequency_one_patient_per_family.csv",
+      "status": "verified",
+      "detail": "4/4 distinctive values of data/reported_e4_frequency_one_patient_per_family.csv appear in the paper text (pages: paper.pdf p.1).",
+      "evidence": [
+        {
+          "file": "paper.pdf",
+          "page": 1,
+          "quote": "adifferent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4",
+          "verified": "exact"
+        },
+        {
+          "file": "paper.pdf",
+          "page": 1,
+          "quote": "rent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 in 91 a",
+          "verified": "exact"
+        },
+        {
+          "file": "paper.pdf",
+          "page": 1,
+          "quote": "n 91 age-matched unrelated controls was 0.16 ± 0.03 (Z = 2.44, P = 0.014). A functio",
+          "verified": "exact"
+        }
+      ],
+      "agent": "crosscheck",
+      "found": 4,
+      "missing": 0
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/table_1_allele_frequencies.csv",
+      "status": "verified",
+      "detail": "15/15 distinctive values of data/table_1_allele_frequencies.csv appear in the paper text (pages: paper.pdf p.1, paper.pdf p.4).",
+      "evidence": [
+        {
+          "file": "paper.pdf",
+          "page": 4,
+          "quote": "ntrols Allele FAD This work* Ref. 20 E2 0.04 0.10 0.08 E3 0.44 0.73 0.78 E4 0.52 0.1",
+          "verified": "exact"
+        },
+        {
+          "file": "paper.pdf",
+          "page": 4,
+          "quote": "3 0.44 0.73 0.78 E4 0.52 0.16 0.14 (n = 166) (n = 182) (n = 2000) n, No. of chromos",
+          "verified": "exact"
+        },
+        {
+          "file": "paper.pdf",
+          "page": 4,
+          "quote": "Allele FAD This work* Ref. 20 E2 0.04 0.10 0.08 E3 0.44 0.73 0.78 E4 0.52 0.16 0.14",
+          "verified": "exact"
+        }
+      ],
+      "agent": "crosscheck",
+      "found": 15,
+      "missing": 0
+    },
+    {
+      "item": "Table readable: data_reported_e4_frequency_one_patient_per_family_csv.csv",
+      "status": "verified",
+      "detail": "3 rows × 4 cols parsed (6 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_table_1_allele_frequencies_csv.csv",
+      "status": "verified",
+      "detail": "4 rows × 7 cols parsed (18 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    }
+  ],
+  "problems": [
+    {
+      "type": "documented_problem",
+      "description": "The reported Z = 2.44 (P = 0.014) is inconsistent with the reported ε4 frequencies and their ± values; recomputation gives Z ≈ 5.1. The conclusion is unaffected (the association is stronger), but the statistic as printed cannot be reproduced.",
+      "evidence": [
+        {
+          "file": "paper.pdf",
+          "quote": "frequency found in the 91 controls (0.16 ± 0.03; Z = 2.44, P",
+          "page": 3,
+          "verified": "exact"
+        }
+      ]
+    },
+    {
+      "type": "missing_information",
+      "description": "The statistical test behind Z = 2.44 is not named, and genotype counts (not only allele frequencies) are not reported, so Hardy–Weinberg equilibrium cannot be checked.",
+      "evidence": []
+    },
+    {
+      "type": "missing_information",
+      "description": "Control ascertainment (source population, how age-matching was done, ancestry) is only briefly described.",
+      "evidence": []
+    },
+    {
+      "type": "missing_information",
+      "description": "No analysis code was supplied, so the computational pipeline could not be re-run.",
+      "agent": "inventory",
+      "evidence": []
+    },
+    {
+      "type": "documented_problem",
+      "agent": "statcheck",
+      "description": "Reported 0.5 ± 0.06 vs 0.16 ± 0.03, Z = 2.44. (m1-m2)/sqrt(se1²+se2²) = 5.07 but the paper reports Z = 2.44; the ± values may be SDs not SEs, or a different test was used",
+      "evidence": [
+        {
+          "file": "paper.pdf",
+          "page": 1,
+          "quote": "The alele frequency of the APOE-e4 in 30 random affected patients, each from adifferent Azheimer diseasefamily, was 0.50 t 0.06;the aUlele frequency of APOE-e4 in 91 age-matched unrelated controls was 0.16 ± 0.03 (Z = 2.44, P = 0.014).",
+          "verified": "exact"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    "Which test produced Z = 2.44 and P = 0.014, and on what unit (people or chromosomes)? With the stated frequencies and SEs the difference corresponds to Z ≈ 5.",
+    "Are the ± values standard errors of allele frequencies? Please report genotype counts for cases and controls.",
+    "Were the 91 controls tested for Hardy–Weinberg equilibrium, and how were they matched to cases on age and ancestry?",
+    "Can the binding avidity be quantified (e.g. dissociation constants) rather than shown qualitatively?"
+  ],
+  "recommendation": "Minor revision",
+  "confidence": "medium",
+  "recommendation_rationale": "The headline genetic association is reproduced from the paper's own numbers and is, if anything, stronger than reported. The printed Z/P is not reproducible and the test is unnamed, and HWE, ancestry and genotype counts are missing. These are reporting fixes, not threats to the main finding. The mechanistic claims remain qualitative.",
+  "skeptic": [],
+  "appraisal": {
+    "guideline": "STREGA",
+    "items": [
+      {
+        "item": "Case and control definitions",
+        "status": "partially",
+        "note": "Familial late-onset AD index cases defined; controls described as age-matched unrelated, with little detail.",
+        "evidence": []
+      },
+      {
+        "item": "Source population and selection of participants",
+        "status": "partially",
+        "note": "One random affected member per family; control source not described.",
+        "evidence": []
+      },
+      {
+        "item": "Genotyping method and quality control",
+        "status": "partially",
+        "note": "PCR-based restriction isotyping is named; no error rate or QC reported.",
+        "evidence": []
+      },
+      {
+        "item": "Hardy-Weinberg equilibrium assessed",
+        "status": "not_reported",
+        "note": "Not mentioned; genotype counts not given.",
+        "evidence": []
+      },
+      {
+        "item": "Population stratification / ancestry addressed",
+        "status": "not_reported",
+        "note": "Ancestry of cases and controls not reported.",
+        "evidence": []
+      },
+      {
+        "item": "Sample size and power",
+        "status": "not_reported",
+        "note": "No power calculation.",
+        "evidence": []
+      },
+      {
+        "item": "Statistical methods and multiple-testing correction",
+        "status": "partially",
+        "note": "Z and P reported, test unnamed; single primary hypothesis.",
+        "evidence": []
+      },
+      {
+        "item": "Effect sizes with confidence intervals",
+        "status": "partially",
+        "note": "Frequencies with ± values; no odds ratio or CI.",
+        "evidence": []
+      },
+      {
+        "item": "Replication cohort",
+        "status": "partially",
+        "note": "Control frequency compared with a published population; no independent case replication.",
+        "evidence": []
+      },
+      {
+        "item": "Missing data handling",
+        "status": "not_reported",
+        "note": "Not discussed.",
+        "evidence": []
+      }
+    ],
+    "risk_of_bias": [
+      {
+        "domain": "selection",
+        "judgement": "some_concerns",
+        "rationale": "Clinic-based familial cases vs loosely described controls.",
+        "evidence": []
+      },
+      {
+        "domain": "measurement",
+        "judgement": "low",
+        "rationale": "Genotyping by an established PCR method.",
+        "evidence": []
+      },
+      {
+        "domain": "confounding",
+        "judgement": "some_concerns",
+        "rationale": "Ancestry/stratification not addressed.",
+        "evidence": []
+      },
+      {
+        "domain": "missing_data",
+        "judgement": "unclear",
+        "rationale": "Not reported.",
+        "evidence": []
+      },
+      {
+        "domain": "selective_reporting",
+        "judgement": "low",
+        "rationale": "Single pre-stated association reported in full.",
+        "evidence": []
+      }
+    ],
+    "threats_to_validity": [
+      "Population stratification between cases and controls",
+      "Small number of independent cases (30)",
+      "Reported test statistic not reproducible from the summary data"
+    ],
+    "scope": "genetic association studies (STROBE extension)"
+  },
+  "appraisal_score": 30,
+  "reproducibility": {
+    "status": "partially reproduced",
+    "verified": 6,
+    "failed": 1,
+    "not_run": 0,
+    "sandbox_runs": 0,
+    "agent_reproductions": 2
+  },
+  "provenance": {
+    "provider": "Manual review (no language model)",
+    "configured": "manual review — not generated by the agent pipeline",
+    "models": {},
+    "calls": 0,
+    "cache_hits": 0,
+    "retries": 0,
+    "fallbacks": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": 0.0,
+    "usd_is_estimate": true,
+    "seconds": 0.1,
+    "date": "2026-12-09 22:20:04 AST",
+    "software": "VeriPaper 0.3.0",
+    "limitations": [
+      "Claims, verdicts, appraisal and recommendation were written by a human reviewer, not by VeriPaper's agents. Statcheck, data cross-check, the data loader, the citation verifier, certainty scoring, calibration and rendering are VeriPaper's.",
+      "Recomputations were done by hand from the supplied tables; they are described in each assessment's 'Reproduction' line."
+    ]
+  },
+  "manual_review": true,
+  "run": {
+    "model": "manual review",
+    "budget": {
+      "usd": 0.0,
+      "calls": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 0.1
+    },
+    "citations": {
+      "checked": 21,
+      "exact": 21,
+      "fuzzy": 0,
+      "moved": 0,
+      "rejected": 0
+    },
+    "seconds": 0.1,
+    "agents": []
+  }
+}

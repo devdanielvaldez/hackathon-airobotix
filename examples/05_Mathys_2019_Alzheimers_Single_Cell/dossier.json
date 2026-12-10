@@ -1,0 +1,730 @@
+{
+  "paper_id": "05_Mathys_2019_Alzheimers_Single_Cell",
+  "title": "Single-cell transcriptomic analysis of Alzheimer's disease",
+  "doi": "10.1038/s41586-019-1195-2",
+  "field": "neuroscience / single-cell genomics",
+  "datasets": [
+    "ROSMAP: 48 individuals (24 AD-pathology, 24 no-pathology), prefrontal cortex BA10",
+    "80,660 single-nucleus transcriptomes"
+  ],
+  "study_type": "single-nucleus RNA-seq, case-control (post-mortem)",
+  "summary": "Mathys et al. profiled 80,660 single-nucleus transcriptomes from prefrontal cortex of 48 ROSMAP participants with and without Alzheimer pathology. Across six major cell types they identify pathology-associated subpopulations (including myelination- and inflammation-related states), report that the strongest changes appear early in pathological progression, that female cells are over-represented in disease-associated subpopulations, and that myelination-related processes are recurrently perturbed.",
+  "claims": [
+    {
+      "id": 1,
+      "text": "80,660 single-nucleus transcriptomes from the prefrontal cortex of 48 individuals (24 AD-pathology, 24 no-pathology) were analysed.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "We selected 24 individuals with high levels of β-amyloid and other",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Verified",
+      "confidence": "medium",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 1,
+          "verdict": "Verified",
+          "confidence": "medium",
+          "rationale": "Supplementary Table 1 lists 48 individuals: 24 with pathologic AD diagnosis 'YES' and 24 'NO', each group 12 female / 12 male — the design is balanced as stated. However, the per-individual nuclei table (Supplementary Table 3, 'Nuclei_quality') lists 47 individuals totalling 79,697 nuclei, not 48 / 80,660; the gap (963 nuclei, one individual) could not be reconciled from the supplied files.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "We selected 24 individuals with high levels of β-amyloid and other",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": "S1: 48 rows, AD 24 (12F/12M), no-AD 24 (12F/12M). S3 Nuclei_quality: 47 rows, Σ total nuclei = 79,697.",
+          "worker_id": "manual_recompute",
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "moderate",
+        "reasons": [
+          "independently recomputed in a sandbox worker",
+          "only 1 verified citation(s)"
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 2,
+      "text": "Pathology-associated subpopulations exist across six major cell types, with the strongest changes early in pathological progression.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "The strongest disease-associated changes appeared early in pathological progression",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Cannot be assessed",
+      "confidence": "low",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 2,
+          "verdict": "Cannot be assessed",
+          "confidence": "low",
+          "rationale": "Subpopulation discovery depends on clustering of the raw count matrix, which is on Synapse under access terms and not in the package. Marker tables (S6) are consistent with the described subpopulations but cannot validate the clustering or the 'early' timing claim.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "The strongest disease-associated changes appeared early in pathological progression",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": null,
+          "worker_id": null,
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "insufficient",
+        "reasons": [
+          "No verified evidence either way."
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 3,
+      "text": "Female cells are over-represented in disease-associated subpopulations and transcriptional responses differ between sexes.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "we found that female cells were overrepresented in disease-associated subpopulations",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Cannot be assessed",
+      "confidence": "low",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 3,
+          "verdict": "Cannot be assessed",
+          "confidence": "low",
+          "rationale": "Requires cell-level sex and subpopulation assignments. With 12 women and 12 men per group, sex differences at the level of individuals rest on small numbers, and cell-level tests risk pseudo-replication (many cells per person).",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "we found that female cells were overrepresented in disease-associated subpopulations",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": null,
+          "worker_id": null,
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "insufficient",
+        "reasons": [
+          "No verified evidence either way."
+        ]
+      },
+      "related_checks": []
+    },
+    {
+      "id": 4,
+      "text": "Myelination-related processes are recurrently perturbed in multiple cell types.",
+      "type": "qualitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "myelination-related processes were recurrently perturbed in multiple cell types",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null,
+      "verdict": "Cannot be assessed",
+      "confidence": "low",
+      "agents_disagree": false,
+      "assessments": [
+        {
+          "claim_id": 4,
+          "verdict": "Cannot be assessed",
+          "confidence": "low",
+          "rationale": "Supported by GO enrichment tables (S4) in the supplied files, but these are downstream of the inaccessible differential-expression analysis.",
+          "evidence": [
+            {
+              "file": "paper.pdf",
+              "quote": "myelination-related processes were recurrently perturbed in multiple cell types",
+              "page": 1,
+              "verified": "exact"
+            }
+          ],
+          "reproduction": null,
+          "worker_id": null,
+          "agent": "manual_review"
+        }
+      ],
+      "certainty": {
+        "level": "insufficient",
+        "reasons": [
+          "No verified evidence either way."
+        ]
+      },
+      "related_checks": []
+    }
+  ],
+  "data_code_checks": [
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_01.xlsx [S1]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (138 values, median 15 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_02.xlsx [single-cell_model_comparisons]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (130 values, median 8 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_02.xlsx [bulk_comparison]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (17 values, median 15 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_03.xlsx [TableT3_Toupdate]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (277 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_03.xlsx [Nuclei_quality]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (147 values, median 9 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M1]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (169 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M2]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (717 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M3]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (615 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M5]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (575 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M6]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (181 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M7]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (825 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M8]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (852 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M9]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (487 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_04.xlsx [GO enrichment analysis M10]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (353 values, median 10 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_05.xlsx [TableT5]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (99 values, median 25 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Data ↔ paper cross-check: data/supplementary_table_08.xls [S8]",
+      "status": "not_run",
+      "evidence": [],
+      "agent": "crosscheck",
+      "detail": "Raw-precision data (468 values, median 16 decimals): not a transcription of a paper table, so text matching does not apply; needs re-analysis."
+    },
+    {
+      "item": "Table readable: data_supplementary_table_01_xlsx__S1.csv",
+      "status": "verified",
+      "detail": "49 rows × 10 cols parsed (324 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_01_xlsx__Summary.csv",
+      "status": "verified",
+      "detail": "7 rows × 2 cols parsed (0 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__Ast.csv",
+      "status": "verified",
+      "detail": "13551 rows × 31 cols parsed (224524 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__Ex.csv",
+      "status": "verified",
+      "detail": "16968 rows × 31 cols parsed (280247 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__In.csv",
+      "status": "verified",
+      "detail": "15504 rows × 31 cols parsed (254892 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__Mic.csv",
+      "status": "verified",
+      "detail": "10522 rows × 31 cols parsed (167040 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__Oli.csv",
+      "status": "verified",
+      "detail": "14725 rows × 31 cols parsed (226440 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__Opc.csv",
+      "status": "verified",
+      "detail": "13266 rows × 31 cols parsed (222045 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__Summary_table.csv",
+      "status": "verified",
+      "detail": "18 rows × 3 cols parsed (0 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__bulk_comparison.csv",
+      "status": "verified",
+      "detail": "8 rows × 4 cols parsed (18 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_02_xlsx__single_cell_model_comparisons.csv",
+      "status": "verified",
+      "detail": "31 rows × 12 cols parsed (140 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_03_xlsx__Nuclei_quality.csv",
+      "status": "verified",
+      "detail": "49 rows × 5 cols parsed (188 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_03_xlsx__TableT3_Toupdate.csv",
+      "status": "verified",
+      "detail": "49 rows × 16 cols parsed (576 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M1.csv",
+      "status": "verified",
+      "detail": "83 rows × 9 cols parsed (164 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M10.csv",
+      "status": "verified",
+      "detail": "138 rows × 9 cols parsed (274 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M2.csv",
+      "status": "verified",
+      "detail": "240 rows × 9 cols parsed (478 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M3.csv",
+      "status": "verified",
+      "detail": "206 rows × 9 cols parsed (410 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M4.csv",
+      "status": "verified",
+      "detail": "799 rows × 9 cols parsed (1596 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M5.csv",
+      "status": "verified",
+      "detail": "195 rows × 9 cols parsed (388 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M6.csv",
+      "status": "verified",
+      "detail": "81 rows × 9 cols parsed (160 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M7.csv",
+      "status": "verified",
+      "detail": "276 rows × 9 cols parsed (550 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M8.csv",
+      "status": "verified",
+      "detail": "285 rows × 9 cols parsed (568 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__GO_enrichment_analysis_M9.csv",
+      "status": "verified",
+      "detail": "171 rows × 9 cols parsed (340 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__Gene_trait_correlation_modules.csv",
+      "status": "verified",
+      "detail": "1474 rows × 29 cols parsed (2477 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_04_xlsx__Overlap_GWAS_and_Modules.csv",
+      "status": "verified",
+      "detail": "88 rows × 3 cols parsed (0 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_05_xlsx__TableT5.csv",
+      "status": "verified",
+      "detail": "43 rows × 15 cols parsed (574 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_06_xlsx__Subpopulation_markers.csv",
+      "status": "verified",
+      "detail": "9366 rows × 10 cols parsed (18767 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_07_xlsx__Overlap_Mic1_and_DAM.csv",
+      "status": "verified",
+      "detail": "231 rows × 3 cols parsed (0 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_07_xlsx__Overlap_Mic1_and_LRM.csv",
+      "status": "verified",
+      "detail": "482 rows × 3 cols parsed (0 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_07_xlsx__Overlap_Mic1_and_aged_microglia.csv",
+      "status": "verified",
+      "detail": "1145 rows × 3 cols parsed (2 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_08_xls__S8.csv",
+      "status": "verified",
+      "detail": "38 rows × 16 cols parsed (468 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    },
+    {
+      "item": "Table readable: data_supplementary_table_08_xls__Summary.csv",
+      "status": "verified",
+      "detail": "13 rows × 2 cols parsed (0 numeric cells). Readability only, not a reproduction.",
+      "worker_id": "auto_loader",
+      "evidence": [],
+      "agent": "auto"
+    }
+  ],
+  "problems": [
+    {
+      "type": "documented_problem",
+      "description": "Supplementary Table 3 (nuclei quality) covers 47 individuals and 79,697 nuclei, while the paper reports 48 individuals and 80,660 nuclei.",
+      "evidence": []
+    },
+    {
+      "type": "documented_problem",
+      "description": "Cell-level statistics with tens of thousands of nuclei from 48 donors risk pseudo-replication; donor-level (pseudobulk) confirmation of the key differential results is needed.",
+      "evidence": []
+    },
+    {
+      "type": "missing_information",
+      "description": "Raw single-nucleus count matrices are on Synapse under access terms and were not available, so clustering and differential expression could not be reproduced.",
+      "evidence": []
+    },
+    {
+      "type": "missing_information",
+      "description": "No analysis code was supplied, so the computational pipeline could not be re-run.",
+      "agent": "inventory",
+      "evidence": []
+    }
+  ],
+  "questions": [
+    "Which individual is missing from Supplementary Table 3, and does 79,697 vs 80,660 reflect a filtering step?",
+    "Do the sex-specific and AD-associated differential expression results hold in a donor-level (pseudobulk) model?",
+    "How robust are the subpopulation definitions to clustering resolution and batch?",
+    "What supports the 'early' timing claim beyond cross-sectional comparison across pathology levels?"
+  ],
+  "recommendation": "Minor revision",
+  "confidence": "low",
+  "recommendation_rationale": "The cohort design is reproduced from Supplementary Table 1, but the core single-cell findings cannot be reproduced without the access-controlled count matrices, and a donor/nuclei count discrepancy appears in Supplementary Table 3. Confidence is low because most claims could not be assessed here.",
+  "skeptic": [],
+  "appraisal": {
+    "guideline": "OMICS",
+    "items": [
+      {
+        "item": "Sample description and metadata",
+        "status": "reported",
+        "note": "Age, sex, education, pathology per donor in Supplementary Table 1.",
+        "evidence": []
+      },
+      {
+        "item": "Library preparation and sequencing platform",
+        "status": "reported",
+        "note": "Droplet-based single-nucleus RNA-seq.",
+        "evidence": []
+      },
+      {
+        "item": "Raw data deposited (accession)",
+        "status": "reported",
+        "note": "Synapse syn18485175 (access-controlled).",
+        "evidence": []
+      },
+      {
+        "item": "Processing pipeline and software versions",
+        "status": "partially",
+        "note": "Described in methods; versions not verified here.",
+        "evidence": []
+      },
+      {
+        "item": "Quality control and filtering criteria",
+        "status": "reported",
+        "note": "Mitochondrial-ratio QC table (S3).",
+        "evidence": []
+      },
+      {
+        "item": "Normalisation and batch-effect handling",
+        "status": "partially",
+        "note": "Described; not reproducible without raw data.",
+        "evidence": []
+      },
+      {
+        "item": "Statistical model for differential analysis",
+        "status": "partially",
+        "note": "Cell-level and individual-level models mentioned.",
+        "evidence": []
+      },
+      {
+        "item": "Multiple-testing correction",
+        "status": "reported",
+        "note": "FDR-adjusted results in supplementary tables.",
+        "evidence": []
+      },
+      {
+        "item": "Independent validation",
+        "status": "partially",
+        "note": "Bulk RNA-seq comparison and immunohistochemistry.",
+        "evidence": []
+      },
+      {
+        "item": "Code availability",
+        "status": "not_reported",
+        "note": "No code in the supplied package.",
+        "evidence": []
+      }
+    ],
+    "risk_of_bias": [
+      {
+        "domain": "selection",
+        "judgement": "some_concerns",
+        "rationale": "Extreme-group selection (high vs no pathology) from ROSMAP.",
+        "evidence": []
+      },
+      {
+        "domain": "measurement",
+        "judgement": "low",
+        "rationale": "Standardised neuropathology.",
+        "evidence": []
+      },
+      {
+        "domain": "confounding",
+        "judgement": "some_concerns",
+        "rationale": "Age at death 90+ common; sex balanced by design.",
+        "evidence": []
+      },
+      {
+        "domain": "missing_data",
+        "judgement": "some_concerns",
+        "rationale": "QC table covers 47 of 48 donors.",
+        "evidence": []
+      },
+      {
+        "domain": "selective_reporting",
+        "judgement": "low",
+        "rationale": "Extensive supplementary tables.",
+        "evidence": []
+      }
+    ],
+    "threats_to_validity": [
+      "Pseudo-replication in cell-level tests",
+      "Cross-sectional design for temporal claims",
+      "Raw data access-restricted"
+    ],
+    "scope": "high-throughput omics / sequencing studies (MINSEQE-style)"
+  },
+  "appraisal_score": 70,
+  "reproducibility": {
+    "status": "partially reproduced",
+    "verified": 32,
+    "failed": 0,
+    "not_run": 16,
+    "sandbox_runs": 0,
+    "agent_reproductions": 1
+  },
+  "provenance": {
+    "provider": "Manual review (no language model)",
+    "configured": "manual review — not generated by the agent pipeline",
+    "models": {},
+    "calls": 0,
+    "cache_hits": 0,
+    "retries": 0,
+    "fallbacks": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": 0.0,
+    "usd_is_estimate": true,
+    "seconds": 1.5,
+    "date": "2026-12-09 22:20:06 AST",
+    "software": "VeriPaper 0.3.0",
+    "limitations": [
+      "Claims, verdicts, appraisal and recommendation were written by a human reviewer, not by VeriPaper's agents. Statcheck, data cross-check, the data loader, the citation verifier, certainty scoring, calibration and rendering are VeriPaper's.",
+      "Recomputations were done by hand from the supplied tables; they are described in each assessment's 'Reproduction' line."
+    ]
+  },
+  "manual_review": true,
+  "run": {
+    "model": "manual review",
+    "budget": {
+      "usd": 0.0,
+      "calls": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "seconds": 1.5
+    },
+    "citations": {
+      "checked": 8,
+      "exact": 8,
+      "fuzzy": 0,
+      "moved": 0,
+      "rejected": 0
+    },
+    "seconds": 1.5,
+    "agents": []
+  }
+}

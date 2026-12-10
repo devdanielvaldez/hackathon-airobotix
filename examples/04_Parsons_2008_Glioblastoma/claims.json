@@ -1,0 +1,46 @@
+{
+  "title": "An Integrated Genomic Analysis of Human Glioblastoma Multiforme",
+  "doi": "10.1126/science.1164382",
+  "field": "cancer genomics",
+  "study_type": "genomic discovery study (sequencing + copy number) with survival analysis",
+  "datasets": [
+    "22 GBM discovery samples (20,661 genes sequenced)",
+    "83 additional GBMs for prevalence screen (105 total)",
+    "survival subset (n = 90)"
+  ],
+  "claims": [
+    {
+      "id": 1,
+      "text": "Point mutations in IDH1 were found in 12% of GBM patients.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "isocitrate dehydrogenase 1 (IDH1) in 12% of GBM",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 2,
+      "text": "IDH1 mutations occurred in a large fraction of young patients and most patients with secondary GBM, and were associated with increased overall survival.",
+      "type": "quantitative",
+      "file": "paper.pdf",
+      "page": 1,
+      "quote": "Mutations in IDH1 occurred in a large fraction",
+      "cite": "paper.pdf p.1",
+      "location_verified": true,
+      "section": null
+    },
+    {
+      "id": 3,
+      "text": "CDKN2A, TP53, EGFR and PTEN are the most frequently altered genes.",
+      "type": "quantitative",
+      "file": "data/table_2_frequently_altered_genes.csv",
+      "quote": "CDKN2A,0/22,0,0/22,0,11/22,50,50,<0.01",
+      "cite": "data/table_2_frequently_altered_genes.csv p.None",
+      "location_verified": true,
+      "page": null,
+      "section": null
+    }
+  ]
+}
