@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Activity as ActivityIcon, BookOpenCheck, Cloud, ChevronRight, Cpu, FileText, FolderOpen, LayoutDashboard, Library, Plus, RefreshCw, Search as SearchIcon, WifiOff } from "lucide-react";
 import { api, Ev, LlmStatus, Project } from "./api";
 import { ViewerProvider } from "./viewer";
-import { Activity, Collection, DossierView, Files, Overview, Search, lastProvider, runState, useDossiers, useEvents } from "./views";
+import { Files, Overview } from "./screens";
+import { Activity, Collection, DossierView, Search, lastProvider, runState, useDossiers, useEvents } from "./views";
 
 const NAV = [
   { id: "overview", label: "Resumen", icon: LayoutDashboard },

@@ -55,7 +55,12 @@ export function LiveFlow({ events, running }: { events: Ev[]; running: boolean }
   const [paused, setPaused] = useState(false);
   const [frozen, setFrozen] = useState<Ev[]>(events);
   useEffect(() => { if (!paused) setFrozen(events); }, [events, paused]);
-  const papers = useMemo(() => build(frozen), [frozen]);
+  const papers = useMemo(() => {
+    const ps = build(frozen);
+    // nothing running: an agent still "working" was interrupted, not alive
+    if (!running) ps.forEach((p) => p.agents.forEach((a) => { if (a.status === "working") { a.status = "incomplete"; a.current = undefined; } }));
+    return ps;
+  }, [frozen, running]);
   const [sel, setSel] = useState<string | null>(null);
   const paper = papers.find((p) => p.id === sel) ?? papers[papers.length - 1];
   const [inspect, setInspect] = useState<Ev | null>(null);
@@ -121,7 +126,7 @@ export function LiveFlow({ events, running }: { events: Ev[]; running: boolean }
                       </div>
                       <div className="mt-1 line-clamp-2 text-[11px] text-slate-500">{a.focus}</div>
                       <div className="mt-2 flex items-center justify-between text-[11px]">
-                        {a.current ? <span className="truncate font-mono text-indigo-700">▸ {a.current}()</span> : <span className="text-slate-400">{a.status === "done" ? "informe entregado" : a.status === "incomplete" ? "sin terminar" : "pensando…"}</span>}
+                        {a.current ? <span className="truncate font-mono text-indigo-700">▸ {a.current}()</span> : <span className="text-slate-400">{a.status === "done" ? "informe entregado" : a.status === "incomplete" ? "interrumpido" : "pensando…"}</span>}
                         <span className="shrink-0 tabular-nums text-slate-400">{a.tools} herr · {a.workers} wk</span>
                       </div>
                       <div className="mt-1 hidden items-center gap-1 text-[11px] text-indigo-600 group-hover:flex">ver transcripción <ChevronRight className="h-3 w-3" /></div>

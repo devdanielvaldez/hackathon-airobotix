@@ -63,227 +63,6 @@ const ProviderTag = ({ text }: { text: string }) =>
     : /ollama/i.test(text) ? <Badge tone="amber"><Cpu className="h-3 w-3" /> Ollama</Badge>
     : <Badge tone="slate">offline</Badge>;
 
-// ---------- overview ----------
-
-export function Overview({ p, events, dossiers, onChanged, go }: { p: Project; events: Ev[]; dossiers: Dossier[]; onChanged: () => void; go: (v: string, paper?: string) => void }) {
-  const [busy, setBusy] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-  const running = runState(events);
-  const papers = p.papers ?? [];
-  const claims = dossiers.flatMap((d) => d.claims);
-  const parts = verdictParts(claims);
-  const usd = dossiers.reduce((a, d) => a + (d.provenance?.usd ?? d.run?.budget?.usd ?? 0), 0);
-  const est = dossiers.reduce((a, d) => a + (d.provenance?.estimate?.usd ?? 0), 0);
-  const estMin = dossiers.reduce((a, d) => a + (d.provenance?.estimate?.minutes ?? 0), 0);
-  const secs = dossiers.reduce((a, d) => a + (d.run?.seconds ?? 0), 0);
-  const cites = dossiers.reduce((a, d) => a + (d.run?.citations?.checked ?? 0), 0);
-  const rejected = dossiers.reduce((a, d) => a + (d.run?.citations?.rejected ?? 0), 0);
-  const scores = dossiers.map((d) => d.appraisal_score).filter((x): x is number => typeof x === "number");
-  const steps = ["Ingesta", "Claims", "Agentes", "Verificación", "Escéptico", "Dossier"];
-  const kinds = new Set(events.map((e) => e.kind));
-  const stage = !running ? -1 : kinds.has("dossier") ? 5 : kinds.has("done") && events.some((e) => e.actor === "skeptic") ? 4 : kinds.has("citations") ? 3 : kinds.has("agent.start") ? 2 : kinds.has("claims") ? 1 : 0;
-
-  async function act(kind: "ingest" | "run") {
-    setBusy(kind); setMsg(null);
-    try {
-      if (kind === "ingest") {
-        const r = await api.ingest(p.id);
-        setMsg(`Ingesta lista · ${r.reduce((a, x) => a + (x.chunks ?? 0), 0)} fragmentos indexados en ${r.length} papers`);
-      } else {
-        await api.run(p.id);
-        setMsg("Revisión iniciada. El indicador superior muestra qué modelo responde en cada momento.");
-      }
-      onChanged();
-    } catch (e) { setMsg(String(e)); } finally { setBusy(null); }
-  }
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="label">Proyecto</div>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">{p.name}</h1>
-          {p.description && <p className="mt-1 max-w-2xl text-sm text-slate-500">{p.description}</p>}
-        </div>
-        <div className="flex gap-2">
-          <button className="btn-ghost" disabled={!!busy || !papers.length} onClick={() => act("ingest")}>
-            {busy === "ingest" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FolderInput className="h-4 w-4" />} Ingerir
-          </button>
-          <button className="btn-primary" disabled={!!busy || running || !papers.length} onClick={() => act("run")}>
-            {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} {running ? "Revisando…" : "Iniciar revisión"}
-          </button>
-        </div>
-      </div>
-      {msg && <div className="card fade-up px-5 py-3 text-sm text-slate-600">{msg}</div>}
-
-      {running && (
-        <div className="card fade-up px-5 py-4">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500"><span>Progreso del pipeline</span><button className="text-indigo-600 hover:underline" onClick={() => go("activity")}>ver actividad →</button></div>
-          <div className="mt-3 grid grid-cols-6 gap-2">
-            {steps.map((s, i) => (
-              <div key={s}>
-                <div className={`h-1.5 rounded-full ${i < stage ? "bg-indigo-500" : i === stage ? "animate-pulse bg-indigo-300" : "bg-slate-100"}`} />
-                <div className={`mt-1.5 text-[11px] ${i <= stage ? "text-slate-700" : "text-slate-400"}`}>{s}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Kpi label="Papers" value={papers.length} hint={`${papers.filter((x) => x.ingested).length} ingeridos · ${dossiers.length} con dossier`} icon={<FileText className="h-4 w-4" />} />
-        <Kpi label="Claims evaluados" value={claims.length} accent="indigo" hint={`${parts[0].value} verified · ${parts[1].value} contradicted`} icon={<Microscope className="h-4 w-4" />} />
-        <Kpi label="Citas verificadas" value={cites} accent="green" hint={`${rejected} rechazadas por el verificador`} icon={<CheckCircle2 className="h-4 w-4" />} />
-        {est > 0 && usd === 0
-          ? <Kpi label="Costo · tiempo" value={<>${est.toFixed(3)} <span className="text-lg font-medium text-slate-400">· ~{Math.round(estMin)} min</span></>} hint="estimado con Gemini (proyección)" icon={<Gauge className="h-4 w-4" />} />
-          : <Kpi label="Costo · tiempo" value={`$${usd.toFixed(3)}`} hint={`${Math.round(secs)} s en total (estimado)`} icon={<Gauge className="h-4 w-4" />} />}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Veredictos" subtitle="Todos los claims de la colección">
-          <div className="flex items-center gap-6">
-            <Donut parts={parts} label={<><div className="text-2xl font-semibold tabular-nums">{claims.length}</div><div className="text-[11px] text-slate-500">claims</div></>} />
-            <ul className="space-y-2 text-sm">
-              {parts.map((x) => (
-                <li key={x.name} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: x.color }} /><span className="text-slate-600">{x.name}</span><span className="ml-auto pl-3 font-semibold tabular-nums">{x.value}</span></li>
-              ))}
-            </ul>
-          </div>
-          {scores.length > 0 && (
-            <div className="mt-5 border-t border-slate-100 pt-4">
-              <div className="flex justify-between text-xs text-slate-500"><span>Completitud metodológica media</span><span className="font-semibold text-slate-700">{Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)}%</span></div>
-              <div className="mt-2"><Meter value={scores.reduce((a, b) => a + b, 0) / scores.length} /></div>
-            </div>
-          )}
-        </Card>
-
-        <Card title="Papers" subtitle="Pulsa un paper para abrir su dossier" className="lg:col-span-2" pad={false}>
-          {!papers.length ? (
-            <div className="p-5"><Empty icon={<FolderInput className="h-8 w-8" />}>Sin papers todavía. <button className="text-indigo-600 underline" onClick={() => go("files")}>Importa o sube archivos</button>.</Empty></div>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {papers.map((x) => {
-                const d = dossiers.find((d) => d.paper_id === x.paper_id);
-                return (
-                  <li key={x.paper_id}>
-                    <button disabled={!d} onClick={() => go("dossier", x.paper_id)} className="grid w-full grid-cols-12 items-center gap-3 px-5 py-3 text-left transition enabled:hover:bg-slate-50/80">
-                      <div className="col-span-5 min-w-0">
-                        <div className="truncate text-sm font-medium text-slate-800">{d?.title && d.title !== x.paper_id ? d.title : x.paper_id}</div>
-                        <div className="truncate font-mono text-[11px] text-slate-400">{x.paper_id}{d?.appraisal?.guideline ? ` · ${d.appraisal.guideline}` : ""}</div>
-                      </div>
-                      <div className="col-span-3">{d ? <Stack parts={verdictParts(d.claims)} /> : <span className="text-xs text-slate-400">{x.ingested ? "ingerido" : "pendiente"}</span>}</div>
-                      <div className="col-span-2">{d && <ProviderTag text={providerOf(d)} />}</div>
-                      <div className="col-span-2 text-right">{d ? <Badge>{d.recommendation}</Badge> : null}</div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
-      </div>
-
-      <ProjectSettings p={p} onChanged={onChanged} />
-    </div>
-  );
-}
-
-function ProjectSettings({ p, onChanged }: { p: Project; onChanged: () => void }) {
-  const [desc, setDesc] = useState(p.description);
-  const [ins, setIns] = useState(p.instructions);
-  const [saved, setSaved] = useState(false);
-  useEffect(() => { setDesc(p.description); setIns(p.instructions); }, [p.id]);
-  return (
-    <Card title="Contexto científico" subtitle="Lo que escribas aquí orienta a los agentes">
-      <div className="grid gap-4 md:grid-cols-2">
-        <label className="space-y-1.5"><span className="label">Descripción / tema</span><textarea className="input h-24" value={desc} onChange={(e) => setDesc(e.target.value)} /></label>
-        <label className="space-y-1.5"><span className="label">Instrucciones y preguntas</span><textarea className="input h-24" value={ins} onChange={(e) => setIns(e.target.value)} /></label>
-      </div>
-      <button className="btn-ghost mt-4" onClick={async () => { await api.update(p.id, { description: desc, instructions: ins }); setSaved(true); onChanged(); setTimeout(() => setSaved(false), 1500); }}>
-        {saved ? "Guardado ✓" : "Guardar"}
-      </button>
-    </Card>
-  );
-}
-
-// ---------- files ----------
-
-export function Files({ p, onChanged }: { p: Project; onChanged: () => void }) {
-  const [files, setFiles] = useState<{ path: string; bytes: number }[]>([]);
-  const [path, setPath] = useState("");
-  const [paper, setPaper] = useState("paper_1");
-  const [subdir, setSubdir] = useState("");
-  const [desc, setDesc] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [drag, setDrag] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const load = () => api.files(p.id).then(setFiles);
-  useEffect(() => { load(); }, [p.id]);
-
-  async function wrap(f: () => Promise<string>) {
-    setBusy(true); setMsg(null);
-    try { setMsg(await f()); load(); onChanged(); } catch (e) { setMsg(String(e)); } finally { setBusy(false); }
-  }
-  const send = (fs: File[]) => fs.length && wrap(async () => `Subidos: ${(await api.upload(p.id, paper, subdir, desc, fs)).saved.join(", ")}`);
-
-  const sources = files.filter((f) => f.path.startsWith("files/"));
-  const outputs = files.filter((f) => f.path.startsWith("runs/") && /\.(md|json)$/.test(f.path));
-
-  return (
-    <div className="space-y-6">
-      <div><div className="label">Archivos</div><h1 className="mt-1 text-3xl font-semibold tracking-tight">Material del estudio</h1></div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Importar carpeta local" subtitle="Una subcarpeta por paper (paper.pdf, data/, README.md…) o una sola carpeta de paper">
-          <div className="flex gap-2">
-            <input className="input font-mono text-xs" placeholder="/Users/…/AI_Robotix_Hackathon_Papers" value={path} onChange={(e) => setPath(e.target.value)} />
-            <button className="btn-primary shrink-0" disabled={!path || busy} onClick={() => wrap(async () => `Importados: ${(await api.importFolder(p.id, path)).papers.join(", ")}`)}>
-              <FolderInput className="h-4 w-4" /> Importar
-            </button>
-          </div>
-        </Card>
-        <Card title="Subir archivos" subtitle="La descripción llega a los agentes como contexto">
-          <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1.5"><span className="label">Paper (carpeta)</span><input className="input" value={paper} onChange={(e) => setPaper(e.target.value)} /></label>
-            <label className="space-y-1.5"><span className="label">Tipo</span>
-              <select className="input" value={subdir} onChange={(e) => setSubdir(e.target.value)}>
-                <option value="">Paper / raíz</option><option value="data">Datos</option><option value="supplements">Suplementos</option><option value="code">Código</option>
-              </select></label>
-            <label className="col-span-2 space-y-1.5"><span className="label">Descripción</span><input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="p.ej. Tabla S2: genotipos por paciente" /></label>
-          </div>
-          <input ref={input} type="file" multiple className="hidden" onChange={(e) => { send(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
-          <button onClick={() => input.current?.click()} disabled={busy || !paper}
-            onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
-            onDrop={(e) => { e.preventDefault(); setDrag(false); send(Array.from(e.dataTransfer.files)); }}
-            className={`mt-4 flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed py-6 text-sm transition ${drag ? "border-indigo-400 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-500 hover:border-indigo-300 hover:bg-slate-50"}`}>
-            <Upload className="h-5 w-5" /> Arrastra archivos aquí o haz clic para elegirlos
-          </button>
-        </Card>
-      </div>
-      {msg && <div className="card fade-up px-5 py-3 text-sm">{msg}</div>}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card title={`Archivos fuente · ${sources.length}`}><FileList p={p} files={sources} /></Card>
-        <Card title={`Salidas · ${outputs.length}`}><FileList p={p} files={outputs} /></Card>
-      </div>
-    </div>
-  );
-}
-
-function FileList({ files }: { p: Project; files: { path: string; bytes: number }[] }) {
-  const open = useViewer();
-  if (!files.length) return <Empty>Nada aquí todavía.</Empty>;
-  return (
-    <ul className="scroll-thin max-h-96 divide-y divide-slate-100 overflow-auto">
-      {files.map((f) => (
-        <li key={f.path} className="flex items-center justify-between py-2">
-          <button className="truncate text-left font-mono text-xs text-slate-600 hover:text-indigo-600" onClick={() => open(f.path)}>{f.path}</button>
-          <span className="ml-3 shrink-0 text-[11px] tabular-nums text-slate-400">{f.bytes > 1048576 ? `${(f.bytes / 1048576).toFixed(1)} MB` : `${(f.bytes / 1024).toFixed(1)} KB`}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 // ---------- activity ----------
 
 const ACTOR_COLOR = (a: string) =>
@@ -292,15 +71,58 @@ const ACTOR_COLOR = (a: string) =>
 
 export function Activity({ events }: { events: Ev[] }) {
   const [tab, setTab] = useState<"live" | "log">("live");
+  const running = runState(events);
+  const stats = useMemo(() => {
+    let start = 0;
+    events.forEach((e, i) => { if (e.kind === "run.started") start = i; });
+    const run = events.slice(start);
+    const agents = new Set(run.filter((e) => e.kind === "agent.start").map((e) => e.actor));
+    const last = run[run.length - 1];
+    // events per minute over the last run, max 40 bars
+    const t = run.map((e) => Date.parse(e.ts)).filter((x) => !isNaN(x));
+    const t0 = t[0] ?? 0, t1 = t[t.length - 1] ?? 0;
+    const nb = Math.min(40, Math.max(1, Math.ceil((t1 - t0) / 60000)));
+    const bins = Array(nb).fill(0);
+    t.forEach((x) => { bins[Math.min(nb - 1, Math.floor(((x - t0) / Math.max(t1 - t0, 1)) * nb))]++; });
+    return {
+      events: run.length, agents: agents.size, tools: run.filter((e) => e.kind === "tool").length,
+      workers: run.filter((e) => e.kind === "worker").length, llm: run.filter((e) => e.kind === "provider").length,
+      minutes: Math.max(0, Math.round((t1 - t0) / 60000)), bins, last: last?.ts?.slice(11, 19),
+    };
+  }, [events]);
+  const max = Math.max(...stats.bins, 1);
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><div className="label">Actividad</div><h1 className="mt-1 text-3xl font-semibold tracking-tight">Qué está pasando</h1></div>
-        <div className="inline-flex rounded-xl bg-slate-100/80 p-1">
-          <button onClick={() => setTab("live")} className={`tab ${tab === "live" ? "tab-active" : ""}`}>Flujo en vivo</button>
-          <button onClick={() => setTab("log")} className={`tab ${tab === "log" ? "tab-active" : ""}`}>Registro completo</button>
+    <div className="space-y-8">
+      <section className="fade-up relative overflow-hidden rounded-3xl bg-slate-950 px-8 py-7 text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+        <div className="relative flex flex-wrap items-start justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              Actividad {running ? <span className="flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2 py-0.5 text-emerald-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />en vivo</span>
+                : <span className="rounded-full bg-white/10 px-2 py-0.5 text-slate-300">última ejecución</span>}
+            </div>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight">Qué está pasando</h1>
+            <p className="mt-2 text-[15px] text-slate-300">Cada etapa, cada agente y cada herramienta, en tiempo real.</p>
+          </div>
+          <div className="inline-flex rounded-xl bg-white/10 p-1">
+            <button onClick={() => setTab("live")} className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${tab === "live" ? "bg-white text-slate-900" : "text-slate-300 hover:text-white"}`}>Flujo en vivo</button>
+            <button onClick={() => setTab("log")} className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${tab === "log" ? "bg-white text-slate-900" : "text-slate-300 hover:text-white"}`}>Registro completo</button>
+          </div>
         </div>
-      </div>
+        <div className="relative mt-7 grid gap-6 lg:grid-cols-[1fr_320px]">
+          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-6">
+            {[["Eventos", stats.events], ["Agentes", stats.agents], ["Herramientas", stats.tools], ["Workers", stats.workers], ["Cambios LLM", stats.llm], ["Duración", `${stats.minutes} min`]].map(([k, v]) => (
+              <div key={String(k)} className="bg-slate-950/80 px-4 py-3"><dt className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">{k}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{v}</dd></div>
+            ))}
+          </dl>
+          <div className="rounded-2xl bg-white/5 px-4 py-3">
+            <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400"><span>Eventos por minuto</span><span className="font-mono normal-case tracking-normal">{stats.last ?? ""}</span></div>
+            <div className="mt-2 flex h-14 items-end gap-[3px]">
+              {stats.bins.map((b, i) => <div key={i} className="flex-1 rounded-sm bg-emerald-400/80" style={{ height: `${Math.max(4, (100 * b) / max)}%`, opacity: 0.35 + (0.65 * b) / max }} title={`${b} eventos`} />)}
+            </div>
+          </div>
+        </div>
+      </section>
       {tab === "live" ? <LiveFlow events={events} running={runState(events)} /> : <ActivityLog events={events} />}
     </div>
   );
