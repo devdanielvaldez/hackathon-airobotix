@@ -157,12 +157,19 @@ def cap_words(text, n=150):
 def synthesize(ctx, meta, merged, checks, problems, questions, appr=None, repro=None):
     try:
         r = _synth_call(ctx, meta, merged, checks, problems, questions, appr or {}, repro or {})
-    except Exception as e:  # out of budget / model down: still write the dossier
-        ctx.log.emit("synthesis", "error", msg=str(e)[:200])
-        return {"summary": cap_words(f"{meta.get('title') or ctx.paper_id}. " + " ".join(c["text"] for c in merged[:3])),
-                "recommendation": "Not determined", "confidence": "none",
-                "recommendation_rationale": f"The synthesis step failed ({type(e).__name__}); verdicts above stand on their own.",
-                "questions": questions[:8]}
+    except Exception as e:
+        # second try: a much shorter prompt on the fast tier (usually a provider
+        # switch or a cut response); then a rule-based recommendation
+        ctx.log.emit("synthesis", "retry", msg=str(e)[:200])
+        try:
+            r = ctx.llm.json(SHORT_SYNTH.format(title=meta.get("title") or ctx.paper_id,
+                             claims="\n".join(f"[{c['id']}] {c['text'][:200]} → {c['verdict']}" for c in merged)),
+                             tier="fast", reserve=True, max_out=2048)
+        except Exception as e2:
+            ctx.log.emit("synthesis", "error", msg=str(e2)[:200])
+            return rule_based(meta, merged, questions, ctx.paper_id, f"{type(e).__name__} / {type(e2).__name__}")
+        if not r:
+            return rule_based(meta, merged, questions, ctx.paper_id, "empty answer")
     if r is None:
         summ = f"{meta.get('title') or ctx.paper_id}. Main statements extracted from the paper: " + " ".join(c["text"] for c in merged[:3])
         return {"summary": cap_words(summ), "recommendation": "Not determined", "confidence": "none",
@@ -173,6 +180,30 @@ def synthesize(ctx, meta, merged, checks, problems, questions, appr=None, repro=
         r["recommendation"] = "Major revision"
         r["confidence"] = "low"
     return r
+
+
+SHORT_SYNTH = """Paper: "{title}". Claims and the verdicts reached by the review:
+{claims}
+Return JSON: {{"summary": str (<=150 words, neutral, what the paper claims), "recommendation": "Accept|Minor revision|Major revision|Reject",
+ "confidence": "high|medium|low", "recommendation_rationale": str (2-3 sentences tied to the verdicts), "questions": [str] (<=5)}}"""
+
+
+def rule_based(meta, merged, questions, pid, why):
+    """No model could write the synthesis: derive the recommendation from the
+    verdicts alone. Deliberately conservative; calibrate() still runs after."""
+    v = [c["verdict"] for c in merged]
+    contra, open_ = v.count("Contradicted"), v.count("Cannot be assessed")
+    if contra:
+        rec = "Major revision"
+    elif not v or open_ > len(v) / 2:
+        rec = "Major revision"
+    else:
+        rec = "Minor revision"
+    return {"summary": cap_words(f"{meta.get('title') or pid}. " + " ".join(c["text"] for c in merged[:3])),
+            "recommendation": rec, "confidence": "low",
+            "recommendation_rationale": f"Rule-based recommendation (the synthesis model failed: {why}). "
+                                        f"{v.count('Verified')} verified, {contra} contradicted and {open_} unassessed of {len(v)} main claims.",
+            "questions": questions[:8], "rule_based": True}
 
 
 def _synth_call(ctx, meta, merged, checks, problems, questions, appr, repro):
