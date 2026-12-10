@@ -91,7 +91,11 @@ def review_paper(paper_dir, derived_root, run_root, log_path, workspace):
         if a["status"] == "failed" and a["agent"] == "statcheck":
             problems.append({"type": "documented_problem", "agent": "statcheck", "description": a["detail"],
                              "evidence": [dict(e) for e in a["evidence"]]})
-    questions = list(dict.fromkeys(q for r in reports for q in (r.get("questions") or [])))
+    # models sometimes return {"question": ...} objects instead of strings
+    questions = list(dict.fromkeys(
+        (q if isinstance(q, str) else str(q.get("question") or q.get("text") or next(iter(q.values()), "")) if isinstance(q, dict) else str(q)).strip()
+        for r in reports for q in (r.get("questions") or [])))
+    questions = [q for q in questions if q]
 
     # methods appraisal against the matching reporting guideline
     appr = appraisal.appraise(ctx, meta)

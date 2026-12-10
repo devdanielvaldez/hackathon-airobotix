@@ -193,6 +193,12 @@ def rule_based(meta, merged, questions, pid, why):
     verdicts alone. Deliberately conservative; calibrate() still runs after."""
     v = [c["verdict"] for c in merged]
     contra, open_ = v.count("Contradicted"), v.count("Cannot be assessed")
+    if not any(c.get("assessments") for c in merged):
+        # nothing was judged: a recommendation would be invented
+        return {"summary": cap_words(f"{meta.get('title') or pid}. " + " ".join(c["text"] for c in merged[:3])),
+                "recommendation": "Not determined", "confidence": "none",
+                "recommendation_rationale": f"No claim could be assessed and the synthesis model failed ({why}); no recommendation is given.",
+                "questions": questions[:8], "rule_based": True}
     if contra:
         rec = "Major revision"
     elif not v or open_ > len(v) / 2:

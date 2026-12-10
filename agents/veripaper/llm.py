@@ -35,7 +35,7 @@ PRICES = {
 
 # one process-wide gate: free-tier keys get rate limited fast when 5 papers x
 # 6 agents all talk at once
-_GATE = threading.BoundedSemaphore(max(1, env_num("VERIPAPER_LLM_CONCURRENCY", 4)))
+_GATE = threading.BoundedSemaphore(max(1, env_num("VERIPAPER_LLM_CONCURRENCY", 2)))
 
 
 def _family(model):
@@ -48,6 +48,10 @@ class BudgetExceeded(RuntimeError):
 
 class ModelUnavailable(RuntimeError):
     """404 / permission / quota exhausted: try the next model in the chain."""
+
+
+class RateLimited(ModelUnavailable):
+    """Per-minute limit: the key is fine, we're just going too fast."""
 
 
 class EmptyResponse(RuntimeError):
@@ -138,7 +142,7 @@ class LLM:
             return f"{g} → fallback {local}" if self.budget.by_model.keys() - {m for m in self.budget.by_model if m.startswith("ollama:")} else local
         return g if self.gemini_ok() or not self.ollama_ok() else "ollama (local)"
 
-    def _post(self, url, body, retries=6):
+    def _post(self, url, body, retries=8):
         data = json.dumps(body).encode()
         for attempt in range(retries):
             req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "x-goog-api-key": self.key})
@@ -148,15 +152,17 @@ class LLM:
             except urllib.error.HTTPError as e:
                 raw = e.read()[:2000]
                 msg = raw.decode(errors="replace")
-                if e.code in (401, 403, 404) or (e.code == 429 and ("PerDay" in msg or "billing" in msg or "credit" in msg)) \
-                        or (e.code == 400 and "API_KEY" in msg):
+                # google's per-minute 429 also says "check your plan and billing";
+                # only a daily quota, a missing model or a bad key means "go elsewhere"
+                rate = e.code == 429 and ("PerMinute" in msg or "retryDelay" in msg) and "PerDay" not in msg
+                if e.code in (401, 403, 404) or (e.code == 429 and not rate) or (e.code == 400 and "API_KEY" in msg):
                     raise ModelUnavailable(f"gemini http {e.code}: {msg[:300]}")
                 if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
                     self.budget.retries += 1
                     time.sleep(_retry_delay(msg, attempt))
                     continue
                 if e.code == 429:
-                    raise ModelUnavailable(f"gemini http 429: {msg[:300]}")
+                    raise RateLimited(f"gemini http 429 (rate limit): {msg[:300]}")
                 raise RuntimeError(f"gemini http {e.code}: {msg[:400]}")
             except (urllib.error.URLError, TimeoutError, ConnectionError):
                 if attempt < retries - 1:
@@ -211,7 +217,12 @@ class LLM:
             return hit
 
         last = None
-        for i, model in enumerate(chain):
+        for i, model in enumerate(chain * 2):
+            if i == len(chain):
+                # whole chain rate limited: that's not an outage, wait once and go again
+                if not isinstance(last, RateLimited):
+                    break
+                time.sleep(env_num("VERIPAPER_RATE_LIMIT_WAIT_SECS", 45))
             try:
                 text, finish = self._generate(model, body)
             except ModelUnavailable as e:
@@ -241,7 +252,8 @@ class LLM:
                 out = {"items": out}
             cf.write_text(json.dumps({"_by": model, "out": out}))
             return out
-        _mark_gemini_down(last)
+        if not isinstance(last, RateLimited):
+            _mark_gemini_down(last)
         if self.ollama_ok():
             return self._ollama(body, tier, images, max_out)
         raise RuntimeError(f"no gemini model available ({', '.join(chain)}): {last}")
@@ -321,6 +333,10 @@ class LLM:
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError, KeyError) as e:
                 last = e
                 self.budget.retries += 1
+                if isinstance(e, urllib.error.URLError) and "refused" in str(e):
+                    with _STATE_LOCK:
+                        _STATE["ollama_models"] = None  # re-probe next time
+                    break
         raise RuntimeError(f"ollama ({model}) failed: {last}")
 
     def embed(self, texts):
